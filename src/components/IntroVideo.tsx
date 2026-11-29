@@ -21,8 +21,14 @@ import { dilemmaVideoSrc } from "../lib/dilemmaVideo";
  */
 const MAX_MS = 6 * 60 * 1000;
 
+/** כמה זמן מוצגת ההודעה "הסרטון לא נטען" לפני שממשיכים */
+const FAILED_NOTICE_MS = 6000;
+
 function IntroVideo({ src, onDone }: { src: string; onDone: () => void }) {
   const [blocked, setBlocked] = useState(false);
+  // הסרטון לא נטען (בפועל: NetFree חוסם קובצי וידאו - HTTP 418). במקום לדלג
+  // בשקט - הודעה ברורה לכמה שניות, ואז ממשיכים, כדי שיהיה ברור מה קרה.
+  const [failed, setFailed] = useState(false);
   const done = useRef(false);
   const finish = () => {
     if (done.current) return;
@@ -50,11 +56,22 @@ function IntroVideo({ src, onDone }: { src: string; onDone: () => void }) {
         loop={false}
         controls={false}
         onEnded={finish}
-        onError={finish}
+        onError={() => {
+          setFailed(true);
+          window.setTimeout(finish, FAILED_NOTICE_MS);
+        }}
         onSoundBlockedChange={setBlocked}
         className="intro-video__media"
       />
-      {blocked && (
+      {failed && (
+        <div className="intro-video__failed" role="alert">
+          <p className="intro-video__failed-title">סרטון ההסבר על הפרקטל לא נטען</p>
+          <p className="intro-video__failed-text">
+            ייתכן שהסינון ברשת חוסם סרטונים. ממשיכים לסדנה בעוד כמה שניות...
+          </p>
+        </div>
+      )}
+      {blocked && !failed && (
         <div className="intro-video__tap" aria-live="polite">
           <span className="intro-video__tap-dot" aria-hidden="true" />
           געו במסך להפעלת הסרטון עם קול
