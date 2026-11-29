@@ -164,6 +164,7 @@ function ScreenPage() {
       <RoomScreen
         allGroups={allGroups}
         stageNumbers={stageNumbers}
+        skipWaitScreens={workshop.skip_wait_screens}
         roomContent={roomContent}
         stage2Content={stage2Content ?? undefined}
         stage6Content={

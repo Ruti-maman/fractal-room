@@ -69,6 +69,8 @@ interface Props {
   stage2Content?: Stage2Content;
   /** תוכן שלב 6 - "כלל הפרקטל" של הדיון ("תשובה טובה לא סוגרת את הדיון"). */
   stage6Content?: Stage6Content;
+  /** מסכים שסומנו ב-/admin "לא לחכות להם" (מחשב שנשבר) - לא עוצרים את הסיום */
+  skipWaitScreens?: number[] | null;
 }
 
 /*
@@ -100,7 +102,7 @@ function useFitToScreen() {
   }, []);
 }
 
-function RoomScreen({ allGroups, stageNumbers, roomContent, stage2Content, stage6Content }: Props) {
+function RoomScreen({ allGroups, stageNumbers, roomContent, stage2Content, stage6Content, skipWaitScreens }: Props) {
   useFitToScreen();
   const groups = allGroups.slice().sort((a, b) => a.screen_number - b.screen_number);
   const roomStage = majorityStage(groups.map((g) => g.current_stage));
@@ -149,7 +151,9 @@ function RoomScreen({ allGroups, stageNumbers, roomContent, stage2Content, stage
   if (roomStage === 7) return <RoomRecordings groups={groups} />;
   if (roomStage === 10) {
     const lastStage = stageNumbers[stageNumbers.length - 1] ?? 10;
-    const allDone = groups.length > 0 && groups.every((g) => g.current_stage >= lastStage);
+    // מסך שסומן "לא לחכות לו" (מחשב שנשבר) לא מונע את הסיום
+    const counted = groups.filter((g) => !(skipWaitScreens ?? []).includes(g.screen_number));
+    const allDone = counted.length > 0 && counted.every((g) => g.current_stage >= lastStage);
     return <FinaleRoom workshopId={groups[0]?.workshop_id ?? ""} allDone={allDone} />;
   }
   if (roomStage === 6) return <Stage6Cycle content={stage6Content} />;

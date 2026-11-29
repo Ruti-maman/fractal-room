@@ -304,6 +304,8 @@ interface Props {
   allGroups: Group[];
   content?: Stage7Content;
   onAdvance: () => void;
+  /** מסכים שסומנו ב-/admin "לא לחכות להם" */
+  hiddenScreens?: number[] | null;
 }
 
 function SolutionAndRecord({
@@ -1652,15 +1654,22 @@ function useClipLayout(gridRef: React.RefObject<HTMLDivElement | null>, count: n
 function SharedViewing({
   workshopId,
   myGroup,
-  allGroups,
+  allGroups: everyGroup,
   media,
+  hiddenScreens,
 }: {
   workshopId: string;
   myGroup: Group;
   allGroups: Group[];
   media: MediaItem[];
   onAdvance: () => void;
+  hiddenScreens?: number[] | null;
 }) {
+  // מסך שסומן ב-/admin "לא לחכות לו" (מחשב שנשבר) ועוד לא הקליט - לא מוצג,
+  // במקום ריבוע "מקליט..." שלא ייגמר לעולם. אם הספיק להקליט - ההקלטה מוצגת.
+  const allGroups = everyGroup.filter(
+    (g) => !(hiddenScreens ?? []).includes(g.screen_number) || media.some((m) => m.group_id === g.id),
+  );
   const { rows, myVotes, pending, castVote } = useRatings(workshopId, myGroup.id);
 
   // סך הלייקים לכל קבוצה, מכל המסכים יחד
@@ -1883,7 +1892,7 @@ function SharedViewing({
   );
 }
 
-function Stage7Simulation({ workshopId, myGroup, allGroups, content, onAdvance }: Props) {
+function Stage7Simulation({ workshopId, myGroup, allGroups, content, onAdvance, hiddenScreens }: Props) {
   const { items: media, loading: mediaLoading } = useMedia(workshopId, 7);
   const [myClipReady, setMyClipReady] = useState(false);
 
@@ -1917,6 +1926,7 @@ function Stage7Simulation({ workshopId, myGroup, allGroups, content, onAdvance }
       allGroups={allGroups}
       media={media}
       onAdvance={onAdvance}
+      hiddenScreens={hiddenScreens}
     />
   );
 }

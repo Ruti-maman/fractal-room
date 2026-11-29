@@ -294,6 +294,7 @@ function StageRouter({
         allGroups={allGroups}
         content={stage.content as unknown as Stage7Content}
         onAdvance={onAdvance}
+        hiddenScreens={skipWaitScreens}
       />
     ) : stage.stage_number === 8 || stage.stage_number === 9 ? (
       // שלב 8 - טקסט המסר; שלב 9 - הכרזת המנצחת וטקסט הסיום (לבקשת הלקוחה)
