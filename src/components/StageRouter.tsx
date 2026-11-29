@@ -40,6 +40,14 @@ interface Props {
   sharedStageNumber: number | null;
   onAdvance: () => void;
   onGoBack?: () => void;
+  /** מסכים שלא מחכים להם (workshops.skip_wait_screens, נקבע ב-/admin) */
+  skipWaitScreens?: number[] | null;
+}
+
+/** הקבוצות שמחכים להן בשער: הקבוצה שלי + כל מי שלא סומן "לא לחכות" ב-/admin */
+export function waitGroupsFor(allGroups: Group[], myGroupId: string, skip: number[] | null | undefined): Group[] {
+  const s = skip ?? [];
+  return allGroups.filter((g) => g.id === myGroupId || !s.includes(g.screen_number));
 }
 
 function StageRouter({
@@ -53,6 +61,7 @@ function StageRouter({
   sharedStageNumber,
   onAdvance: rawAdvance,
   onGoBack,
+  skipWaitScreens,
 }: Props) {
   const stage = stages.find((s) => s.stage_number === myGroup.current_stage);
 
@@ -67,7 +76,14 @@ function StageRouter({
     "ממתינים לשאר הצוותים" ורואה את השלב המשותף. באתר שבענן (הסדנה
     האמיתית) השער מחכה לכל שלוש הקבוצות, כמו תמיד.
   */
-  const gateGroups = import.meta.env.DEV ? allGroups.filter((g) => g.current_stage > 1) : allGroups;
+  /*
+    "לא לחכות לכל המחשבים" (2026-11-30, דרישת הלקוחה - "מחשב אחד נשבר וזה
+    יוצר הרבה באגים"): מסכים שסומנו ב-/admin לא נספרים בשער. הקבוצה של
+    המסך הזה תמיד נספרת (היא עצמה חייבת להגיע לשלב). [1,2,3] = אף אחד לא מחכה.
+  */
+  const gateGroups = waitGroupsFor(allGroups, myGroup.id, skipWaitScreens).filter((g) =>
+    import.meta.env.DEV ? g.current_stage > 1 || g.id === myGroup.id : true,
+  );
   const allArrived =
     !!stage &&
     stage.sync_gate &&
@@ -241,6 +257,7 @@ function StageRouter({
         screenNumber={screenNumber}
         myGroup={myGroup}
         allGroups={allGroups}
+        waitGroups={waitGroupsFor(allGroups, myGroup.id, skipWaitScreens)}
         content={stage.content as { dilemma_video_url?: string; dilemma_title?: string; dilemma_text?: string }}
         onAdvance={onAdvance}
       />

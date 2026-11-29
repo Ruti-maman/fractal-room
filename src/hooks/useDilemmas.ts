@@ -44,18 +44,27 @@ export function useDilemma(dilemmaId: string | null | undefined) {
     }
     let alive = true;
     setLoading(true);
-    supabase
-      .from("dilemmas")
-      .select(COLUMNS)
-      .eq("id", dilemmaId)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!alive) return;
-        setDilemma((data as Dilemma | null) ?? null);
-        setLoading(false);
-      });
+    const load = () =>
+      supabase
+        .from("dilemmas")
+        .select(COLUMNS)
+        .eq("id", dilemmaId)
+        .maybeSingle()
+        .then(({ data, error }) => {
+          if (!alive || error) return;
+          setDilemma((current) => {
+            const next = (data as Dilemma | null) ?? null;
+            // לא מחליפים אובייקט זהה - כדי לא לרנדר את כל השלבים מחדש כל 15 שניות
+            return JSON.stringify(current) === JSON.stringify(next) ? current : next;
+          });
+          setLoading(false);
+        });
+    load();
+    // טקסטים שנערכו/נוסחו מהסרטון ב-/admin מגיעים למסכים בלי רענון
+    const interval = window.setInterval(load, 15000);
     return () => {
       alive = false;
+      window.clearInterval(interval);
     };
   }, [dilemmaId]);
 

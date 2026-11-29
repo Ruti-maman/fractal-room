@@ -13,6 +13,8 @@ import { ThemeToggle } from "../components/ui/SystemControls";
 import { useToast } from "../components/ui/Toast";
 import DilemmaLibrary from "../components/DilemmaLibrary";
 import RoomLoopLibrary from "../components/RoomLoopLibrary";
+import WaitSettings from "../components/WaitSettings";
+import IntroVideoSettings from "../components/IntroVideoSettings";
 
 /**
  * מסך ניהול - עדיין לא סוכם עם הלקוחה איפה כפתור "סדנה חדשה" צריך להיות
@@ -98,6 +100,9 @@ function AdminPage() {
         {/* --- ספריית הדילמות --- "מסך ראשוני" (דרישת הלקוחה): בוחרים קודם כל
             את הדילמה שתוביל את הסדנה */}
         <DilemmaLibrary />
+        {/* המתנה בין המחשבים + סרטון הפתיחה (דרישות הלקוחה 2026-11-30) */}
+        <WaitSettings />
+        <IntroVideoSettings />
         <RoomLoopLibrary />
 
         {/* --- ייצוא נתונים --- לפני "סדנה חדשה", כי זה מה שעושים קודם */}

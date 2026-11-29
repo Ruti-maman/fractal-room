@@ -37,6 +37,8 @@ interface Props {
   screenNumber: number;
   myGroup: Group;
   allGroups: Group[];
+  /** הקבוצות שמחכים להן ב"מי בחדר" (בלי מסכים שסומנו ב-/admin "לא לחכות") */
+  waitGroups?: Group[];
   content?: Stage2Content;
   onAdvance: () => void;
 }
@@ -703,11 +705,13 @@ function ParticipantChip({
 
 function RoomStatusNames({
   allGroups,
+  waitGroups,
   myGroupId,
   content,
   onNext,
 }: {
   allGroups: Group[];
+  waitGroups?: Group[];
   myGroupId: string;
   content?: Stage2Content;
   onNext: () => void;
@@ -715,7 +719,8 @@ function RoomStatusNames({
   const t = { ...ROOM_DEFAULTS, ...(content?.room ?? {}) };
   const groupIds = allGroups.map((g) => g.id);
   const participants = useParticipants(groupIds);
-  const allIdentified = allGroups.every((g) => g.name);
+  // מסך שסומן ב-/admin "לא לחכות לו" (למשל מחשב שנשבר) לא עוצר את "התחילו"
+  const allIdentified = (waitGroups ?? allGroups).every((g) => g.name);
 
   /*
     סידור "קלפים" (בקשת המפתחת 2026-11-15, בהשראת chance-chany.lovable.app):
@@ -936,11 +941,13 @@ function DilemmaVideo({
 
 function RoomStatus({
   allGroups,
+  waitGroups,
   myGroupId,
   content,
   onAdvance,
 }: {
   allGroups: Group[];
+  waitGroups?: Group[];
   myGroupId: string;
   content?: Stage2Content;
   onAdvance: () => void;
@@ -953,6 +960,7 @@ function RoomStatus({
   return (
     <RoomStatusNames
       allGroups={allGroups}
+      waitGroups={waitGroups}
       myGroupId={myGroupId}
       content={content}
       onNext={() => setShowingVideo(true)}
@@ -960,7 +968,7 @@ function RoomStatus({
   );
 }
 
-function Stage2Identification({ myGroup, allGroups, content, onAdvance }: Props) {
+function Stage2Identification({ myGroup, allGroups, waitGroups, content, onAdvance }: Props) {
   // אחרי השמירה הטופס נשאר על המסך עד סוף "כלל הפרקטל", גם כשהשם כבר
   // הגיע מהמסד. רענון באמצע מדלג ישר ל"מי בחדר" - וזה בסדר, הכול כבר שמור.
   const [celebrating, setCelebrating] = useState(false);
@@ -975,7 +983,15 @@ function Stage2Identification({ myGroup, allGroups, content, onAdvance }: Props)
       />
     );
   }
-  return <RoomStatus allGroups={allGroups} myGroupId={myGroup.id} content={content} onAdvance={onAdvance} />;
+  return (
+    <RoomStatus
+      allGroups={allGroups}
+      waitGroups={waitGroups}
+      myGroupId={myGroup.id}
+      content={content}
+      onAdvance={onAdvance}
+    />
+  );
 }
 
 export default Stage2Identification;

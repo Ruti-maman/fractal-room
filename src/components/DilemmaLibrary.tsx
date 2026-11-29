@@ -6,7 +6,15 @@ import { GlassButton } from "./ui/Glass";
 import { InlineNotice } from "./ui/Feedback";
 import { useToast } from "./ui/Toast";
 import GlassModal from "./ui/GlassModal";
-import { addDilemma, deleteDilemma } from "../lib/libraryActions";
+import {
+  addDilemma,
+  deleteDilemma,
+  describeDilemmaVideo,
+  updateDilemma,
+  uploadDilemmaVideo,
+  type DilemmaTexts,
+} from "../lib/libraryActions";
+import type { Dilemma } from "../types/dilemma";
 
 /**
  * ספריית הדילמות (2026-11-19, דרישת הלקוחה):
@@ -29,6 +37,7 @@ function DilemmaLibrary() {
 
   // הוספה ומחיקה (2026-11-25, דרישת הלקוחה)
   const [adding, setAdding] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<{ id: string; title: string } | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -105,6 +114,22 @@ function DilemmaLibrary() {
       <ol className="dl-grid">
         {dilemmas.map((d, i) => {
           const isChosen = d.id === info.dilemmaId;
+          if (editingId === d.id && info.programId) {
+            return (
+              <li key={d.id} className="dl-card dl-card--add">
+                <DilemmaForm
+                  programId={info.programId}
+                  initial={d}
+                  onCancel={() => setEditingId(null)}
+                  onSaved={async () => {
+                    setEditingId(null);
+                    await reload();
+                    toast("הדילמה עודכנה. המסכים בחדר מתעדכנים.", { tone: "ok" });
+                  }}
+                />
+              </li>
+            );
+          }
           return (
             <li key={d.id} className={`dl-card${isChosen ? " is-chosen" : ""}`}>
               <div className="dl-card__media">
@@ -129,6 +154,14 @@ function DilemmaLibrary() {
                 >
                   מחיקה
                 </button>
+                <button
+                  type="button"
+                  className="dl-card__delete"
+                  onClick={() => setEditingId(d.id)}
+                  aria-label={`עריכת ${d.title}`}
+                >
+                  עריכה / ניסוח מהסרטון
+                </button>
                 {isChosen ? (
                   <span className="dl-card__chosen">✓ הדילמה של הסדנה</span>
                 ) : (
@@ -147,7 +180,7 @@ function DilemmaLibrary() {
         })}
         <li className="dl-card dl-card--add">
           {adding && info.programId ? (
-            <AddDilemmaForm
+            <DilemmaForm
               programId={info.programId}
               onCancel={() => setAdding(false)}
               onSaved={async () => {
@@ -179,35 +212,110 @@ function DilemmaLibrary() {
   );
 }
 
-/** טופס דילמה חדשה: כותרת, משפט לשמש (שלב 3), תיאור לסימון (שלב 4), סרטון (שלב 2) */
-function AddDilemmaForm({
+/**
+ * טופס דילמה - חדשה או עריכה: כותרת, משפט לשמש (שלב 3), תיאור לסימון
+ * (שלב 4, וממנו טבלת הסנכרון), סרטון (שלב 2).
+ *
+ * סנכרון סרטון-טקסט (2026-11-30, דרישת הלקוחה): "ניסוח מהסרטון" מעלה את
+ * הסרטון ומבקש מה-AI לצפות בו ולנסח את שלושת הטקסטים, כדי שהכתוב בתוכנה
+ * יתאים בדיוק למה שרואים בהסרטה. השדות מתמלאים לבדיקה ועריכה לפני שמירה,
+ * וגם שמירה עם שדות ריקים מנסחת אותם אוטומטית מהסרטון.
+ */
+function DilemmaForm({
   programId,
+  initial,
   onCancel,
   onSaved,
 }: {
   programId: string;
+  initial?: Dilemma;
   onCancel: () => void;
   onSaved: () => void;
 }) {
-  const [title, setTitle] = useState("");
-  const [summary, setSummary] = useState("");
-  const [profileText, setProfileText] = useState("");
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [summary, setSummary] = useState(initial?.summary ?? "");
+  const [profileText, setProfileText] = useState(initial?.profile_text ?? "");
   const [video, setVideo] = useState<File | null>(null);
+  // הסרטון שכבר נמצא ב-Storage (של דילמה קיימת, או שהועלה לצורך הניסוח)
+  const [videoUrl, setVideoUrl] = useState<string | null>(initial?.video_url ?? null);
+  const [videoChanged, setVideoChanged] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiNote, setAiNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  /** מוודא שהסרטון ב-Storage ומחזיר את הכתובת שלו */
+  async function ensureVideoUrl(): Promise<string | null> {
+    if (video && !videoChanged && videoUrl) return videoUrl;
+    if (video) {
+      const up = await uploadDilemmaVideo(video);
+      if (up.error || !up.url) {
+        setError(up.error ?? "העלאת הסרטון נכשלה.");
+        return null;
+      }
+      setVideoUrl(up.url);
+      setVideoChanged(false);
+      return up.url;
+    }
+    return videoUrl;
+  }
+
+  /** ה-AI צופה בסרטון ומנסח. מחזיר את הטקסטים (וגם ממלא את השדות). */
+  async function writeFromVideo(): Promise<DilemmaTexts | null> {
+    setError(null);
+    setAiNote(null);
+    setAiBusy(true);
+    const url = await ensureVideoUrl();
+    if (!url) {
+      setAiBusy(false);
+      if (!video) setError("קודם בחרו קובץ סרטון.");
+      return null;
+    }
+    const { texts, error: err } = await describeDilemmaVideo({ videoUrl: url, titleHint: title });
+    setAiBusy(false);
+    if (err || !texts) {
+      setError(err);
+      return null;
+    }
+    if (!title.trim()) setTitle(texts.title);
+    setSummary(texts.summary);
+    setProfileText(texts.profile_text);
+    setAiNote("הטקסטים נוסחו מתוך הסרטון. עברו עליהם, תקנו אם צריך ושמרו.");
+    return texts;
+  }
+
   async function save() {
-    if (!title.trim()) {
+    setError(null);
+    let t = title;
+    let s = summary;
+    let p = profileText;
+    // שדות ריקים + יש סרטון - מנסחים אוטומטית מהסרטון, כדי שלא תישמר דילמה לא מסונכרנת
+    if ((!s.trim() || !p.trim()) && (video || videoUrl)) {
+      const texts = await writeFromVideo();
+      if (!texts) return;
+      t = t.trim() || texts.title;
+      s = s.trim() || texts.summary;
+      p = p.trim() || texts.profile_text;
+    }
+    if (!t.trim()) {
       setError("חסרה כותרת לדילמה.");
       return;
     }
     setSaving(true);
-    setError(null);
-    const err = await addDilemma({ programId, title, summary, profileText, video });
+    const url = await ensureVideoUrl();
+    if ((video && !url)) {
+      setSaving(false);
+      return;
+    }
+    const err = initial
+      ? await updateDilemma(initial.id, { title: t, summary: s, profileText: p, videoUrl: url })
+      : await addDilemma({ programId, title: t, summary: s, profileText: p, video: null, videoUrl: url });
     setSaving(false);
     if (err) setError(err);
     else onSaved();
   }
+
+  const busy = saving || aiBusy;
 
   return (
     <form
@@ -217,10 +325,34 @@ function AddDilemmaForm({
         save();
       }}
     >
-      <h3 className="lib-form__title">דילמה חדשה</h3>
+      <h3 className="lib-form__title">{initial ? "עריכת דילמה" : "דילמה חדשה"}</h3>
+      <label className="lib-field">
+        <span>{initial ? "החלפת סרטון (לא חובה)" : "סרטון הדילמה (שלב 2)"}</span>
+        <input
+          type="file"
+          accept="video/*"
+          onChange={(e) => {
+            setVideo(e.target.files?.[0] ?? null);
+            setVideoChanged(true);
+          }}
+        />
+      </label>
+      <div className="lib-form__actions">
+        <GlassButton
+          variant="glass"
+          type="button"
+          onClick={() => writeFromVideo()}
+          loading={aiBusy}
+          disabled={busy || (!video && !videoUrl)}
+        >
+          ניסוח הטקסטים מהסרטון (AI)
+        </GlassButton>
+      </div>
+      {aiBusy && <p className="lib-form__note">ה-AI צופה בסרטון ומנסח... זה לוקח בערך דקה.</p>}
+      {aiNote && !aiBusy && <p className="lib-form__note">{aiNote}</p>}
       <label className="lib-field">
         <span>כותרת</span>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} required />
+        <input value={title} onChange={(e) => setTitle(e.target.value)} />
       </label>
       <label className="lib-field">
         <span>משפט קצר (במרכז השמש, שלב 3)</span>
@@ -228,18 +360,14 @@ function AddDilemmaForm({
       </label>
       <label className="lib-field">
         <span>תיאור הדילמה (מסמנים עליו חוזקות וחסמים, שלב 4)</span>
-        <textarea rows={5} value={profileText} onChange={(e) => setProfileText(e.target.value)} />
-      </label>
-      <label className="lib-field">
-        <span>סרטון הדילמה (שלב 2)</span>
-        <input type="file" accept="video/*" onChange={(e) => setVideo(e.target.files?.[0] ?? null)} />
+        <textarea rows={7} value={profileText} onChange={(e) => setProfileText(e.target.value)} />
       </label>
       {error && <p className="lib-form__error">{error}</p>}
       <div className="lib-form__actions">
-        <GlassButton variant="primary" type="submit" loading={saving} disabled={saving}>
+        <GlassButton variant="primary" type="submit" loading={saving} disabled={busy}>
           שמירה
         </GlassButton>
-        <GlassButton variant="ghost" type="button" onClick={onCancel} disabled={saving}>
+        <GlassButton variant="ghost" type="button" onClick={onCancel} disabled={busy}>
           ביטול
         </GlassButton>
       </div>

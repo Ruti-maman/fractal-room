@@ -11,6 +11,8 @@ interface Workshop {
   shared_stage_number: number | null;
   /** הדילמה שנבחרה מהספרייה (null = תוכן השלבים) */
   dilemma_id: string | null;
+  /** מסכים שלא מחכים להם בשערי הסנכרון (נקבע ב-/admin). ריק = מחכים לכולם. */
+  skip_wait_screens?: number[] | null;
 }
 
 interface ScreenData {
@@ -46,7 +48,7 @@ export function useScreenData(screenNumber: number): ScreenData {
   useEffect(() => {
     supabase
       .from("workshops")
-      .select("id, program_id, created_at, shared_stage_started_at, shared_stage_number, dilemma_id")
+      .select("id, program_id, created_at, shared_stage_started_at, shared_stage_number, dilemma_id, skip_wait_screens")
       .eq("status", "active")
       .limit(1)
       .maybeSingle()
@@ -66,7 +68,7 @@ export function useScreenData(screenNumber: number): ScreenData {
       // נפתחה סדנה חדשה (במסך אחר או ב-/admin)? עוברים אליה מיד - בלי רענון ידני
       const { data: active } = await supabase
         .from("workshops")
-        .select("id, program_id, created_at, shared_stage_started_at, shared_stage_number, dilemma_id")
+        .select("id, program_id, created_at, shared_stage_started_at, shared_stage_number, dilemma_id, skip_wait_screens")
         .eq("status", "active")
         .limit(1)
         .maybeSingle();
@@ -80,7 +82,7 @@ export function useScreenData(screenNumber: number): ScreenData {
         supabase.from("groups").select("*").eq("workshop_id", workshopId),
         supabase
           .from("workshops")
-          .select("id, program_id, created_at, shared_stage_started_at, shared_stage_number, dilemma_id")
+          .select("id, program_id, created_at, shared_stage_started_at, shared_stage_number, dilemma_id, skip_wait_screens")
           .eq("id", workshopId)
           .single(),
       ]);

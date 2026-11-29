@@ -13,6 +13,8 @@ export function dilemmaVideoSrc(url: string | null | undefined): string | undefi
     // רק חמשת הסרטונים המקוריים (dilemma-1..5) - לדילמה שהועלתה ב-/admin אין עותק מקומי
     const m = url.match(/\/media\/dilemmas\/(dilemma-\d+\.[a-z0-9]+)$/);
     if (m) return `/dilemmas-local/${m[1]}`;
+    // סרטון ההסבר על הפרקטל (פתיחת הסדנה) - אותו עותק מקומי
+    if (url.endsWith("/media/intro/fractal-intro.mp4")) return "/dilemmas-local/fractal-intro.mp4";
   }
   return url;
 }

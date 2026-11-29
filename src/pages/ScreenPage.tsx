@@ -7,6 +7,7 @@ import { applyDilemma } from "../lib/applyDilemma";
 import { useKioskMode } from "../hooks/useKioskMode";
 import StageRouter from "../components/StageRouter";
 import RoomScreen from "../components/RoomScreen";
+import IntroVideo from "../components/IntroVideo";
 import { EmptyState, ErrorState, LoadingState, GlassButton } from "../components/ui";
 import { startNewWorkshop } from "../lib/workshopActions";
 
@@ -56,6 +57,36 @@ function ScreenPage() {
     }
   });
   const [starting, setStarting] = useState(false);
+
+  /*
+    סרטון ההסבר על הפרקטל - "ההתחלה ממש", במסך מלא לפני "ברוכות הבאות" בכל
+    המסכים (2026-11-30, דרישת הלקוחה). מוצג פעם אחת לכל סדנה בכל מסך, כל עוד
+    המסך בפתיחה (שלב 1). רענון אחרי שנגמר - לא מתחיל אותו שוב.
+  */
+  const introUrl = (stages.find((s) => s.stage_number === 1)?.content as { intro_video_url?: string } | undefined)
+    ?.intro_video_url;
+  const introKey = workshop ? `fractal-intro-${workshop.id}` : "";
+  const [introSeen, setIntroSeen] = useState<string | null>(null);
+  const introAlreadySeen = (() => {
+    if (!introKey) return true;
+    if (introSeen === introKey) return true;
+    try {
+      return sessionStorage.getItem(introKey) === "1";
+    } catch {
+      return false;
+    }
+  })();
+  const markIntroSeen = () => {
+    try {
+      sessionStorage.setItem(introKey, "1");
+    } catch {
+      // בלי אחסון - רק עד רענון
+    }
+    setIntroSeen(introKey);
+  };
+  const roomAtOpening =
+    screenNumber === ROOM_SCREEN && allGroups.length > 0 && allGroups.every((g) => g.current_stage <= 1);
+  const groupAtOpening = screenNumber !== ROOM_SCREEN && myGroup?.current_stage === 1;
   const lastStage = stageNumbers[stageNumbers.length - 1];
   const lastActivity = Math.max(
     workshop ? new Date(workshop.created_at).getTime() : 0,
@@ -107,6 +138,15 @@ function ScreenPage() {
         </GlassButton>
       </EmptyState>
     );
+  }
+
+  // סרטון ההסבר על הפרקטל - לפני הכול (גם לפני "ברוכות הבאות")
+  const previewingLoop = screenNumber === ROOM_SCREEN && new URLSearchParams(location.search).has("loop");
+  // ?intro=1 - תצוגה מקדימה של סרטון הפתיחה בכל מסך, בלי לפתוח סדנה חדשה
+  const previewIntro = new URLSearchParams(location.search).get("intro") === "1" && introSeen !== "preview";
+  if (introUrl && previewIntro) return <IntroVideo src={introUrl} onDone={() => setIntroSeen("preview")} />;
+  if (introUrl && !introAlreadySeen && !askFresh && !previewingLoop && (roomAtOpening || groupAtOpening)) {
+    return <IntroVideo src={introUrl} onDone={markIntroSeen} />;
   }
 
   // המסך הרביעי: לא קבוצה - מציג את כל החדר (בלי myGroup, בלי "הבא")
@@ -199,6 +239,7 @@ function ScreenPage() {
       sharedStageNumber={workshop.shared_stage_number}
       onAdvance={() => advanceMyStage(nextStage)}
       onGoBack={() => goBackStage(previousStage)}
+      skipWaitScreens={workshop.skip_wait_screens}
     />
   );
 }

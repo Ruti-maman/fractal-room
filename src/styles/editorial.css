@@ -6522,6 +6522,11 @@ html[data-skin="editorial"] .slot-input:focus::placeholder {
   color: #c2321d;
   font-weight: 600;
 }
+.lib-form__note {
+  margin: 0;
+  color: #2a4286;
+  font-weight: 600;
+}
 .lib-form__actions {
   display: flex;
   gap: 0.6rem;
@@ -6578,4 +6583,58 @@ html[data-skin="editorial"] .slot-input:focus::placeholder {
 }
 .lg-tile--orange .lg-tile__glyph {
   stroke: #ffffff;
+}
+
+/* --- סרטון ההסבר על הפרקטל: מסך מלא לפני "ברוכות הבאות" (IntroVideo.tsx, 2026-11-30) --- */
+.intro-video {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #0b1b3f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.intro-video__media {
+  width: 100vw;
+  height: 100dvh;
+  object-fit: contain;
+  background: #0b1b3f;
+}
+.intro-video__tap {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 9vh;
+  margin-inline: auto;
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.1rem 2.2rem;
+  background: #f25740;
+  color: #fff;
+  font-size: clamp(1.4rem, 2.2vw, 2.4rem);
+  font-weight: 800;
+  border-radius: 4px;
+  pointer-events: none;
+  animation: soft-pulse 2.2s ease-in-out infinite;
+}
+.intro-video__tap-dot {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 9999px;
+  background: #fff;
+}
+.intro-video__skip {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 1.5rem;
+  min-height: 48px;
+  padding: 0.6rem 1.4rem;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 4px;
+  background: rgba(11, 27, 63, 0.55);
+  font-size: 1rem;
+  font-weight: 700;
 }

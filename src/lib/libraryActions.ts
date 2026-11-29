@@ -36,11 +36,64 @@ export interface NewDilemma {
   summary: string;
   profileText: string;
   video: File | null;
+  /** סרטון שכבר הועלה (למשל לצורך ניסוח ב-AI) - לא מעלים שוב */
+  videoUrl?: string | null;
+}
+
+/** מעלה סרטון דילמה ל-Storage (לפני השמירה, כדי שה-AI יוכל לצפות בו) */
+export async function uploadDilemmaVideo(file: File) {
+  return uploadFile(file, "dilemmas");
+}
+
+export interface DilemmaTexts {
+  title: string;
+  summary: string;
+  profile_text: string;
+}
+
+/**
+ * ה-AI צופה בסרטון ומנסח ממנו את הטקסטים של הדילמה (Edge Function
+ * describe-dilemma). לוקח בערך דקה. עם dilemmaId - גם נשמר ישר על הדילמה.
+ */
+export async function describeDilemmaVideo(args: {
+  videoUrl?: string | null;
+  dilemmaId?: string;
+  titleHint?: string;
+}): Promise<{ texts: DilemmaTexts | null; error: string | null }> {
+  const { data, error } = await supabase.functions.invoke("describe-dilemma", {
+    body: { video_url: args.videoUrl ?? undefined, dilemma_id: args.dilemmaId, title_hint: args.titleHint },
+  });
+  if (error) {
+    let detail = error.message;
+    try {
+      const body = await (error as { context?: Response }).context?.json();
+      if (body?.error) detail = body.error;
+    } catch {
+      /* אין גוף תשובה */
+    }
+    return { texts: null, error: `הניסוח מהסרטון נכשל: ${detail}` };
+  }
+  if (!data?.profile_text) return { texts: null, error: "הניסוח מהסרטון חזר ריק. נסו שוב." };
+  return { texts: data as DilemmaTexts, error: null };
+}
+
+export async function updateDilemma(
+  id: string,
+  d: { title: string; summary: string; profileText: string; videoUrl?: string | null },
+): Promise<string | null> {
+  const patch: Record<string, string | null> = {
+    title: d.title.trim(),
+    summary: d.summary.trim() || null,
+    profile_text: d.profileText.trim() || null,
+  };
+  if (d.videoUrl !== undefined) patch.video_url = d.videoUrl;
+  const { error } = await supabase.from("dilemmas").update(patch).eq("id", id);
+  return error ? `השינויים לא נשמרו: ${error.message}` : null;
 }
 
 export async function addDilemma(d: NewDilemma): Promise<string | null> {
-  let videoUrl: string | null = null;
-  if (d.video) {
+  let videoUrl: string | null = d.videoUrl ?? null;
+  if (!videoUrl && d.video) {
     const up = await uploadFile(d.video, "dilemmas");
     if (up.error) return up.error;
     videoUrl = up.url;

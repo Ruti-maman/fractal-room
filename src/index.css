@@ -67,7 +67,9 @@ html {
 .core-zoom,
 .rl-grid,
 .rl-net,
-.tg {
+.tg,
+/* סרטון ההסבר על הפרקטל - מסך מלא אמיתי (IntroVideo) */
+.intro-video {
   zoom: calc(1 / var(--ui-scale));
 }
 /* יחידות "מסך אמיתי" לתוכן שצריך להתיישר לבלוקים שברקע */

@@ -17,7 +17,12 @@ export function applyDilemma(stages: ProgramStage[], dilemma: Dilemma | null): P
   const pick = (v: string | null | undefined) => (v && v.trim() ? v : undefined);
 
   const patches: Record<number, Record<string, string | undefined>> = {
-    2: { dilemma_video_url: pick(dilemmaVideoSrc(dilemma.video_url)), dilemma_title: pick(dilemma.title) },
+    // גם תת-הכותרת של מסך הסרטון - מהדילמה, לא הטקסט הכללי של השלב
+    2: {
+      dilemma_video_url: pick(dilemmaVideoSrc(dilemma.video_url)),
+      dilemma_title: pick(dilemma.title),
+      dilemma_text: pick(dilemma.summary),
+    },
     3: { dilemma_text: pick(dilemma.summary) },
     4: { profile_text: pick(dilemma.profile_text) },
   };

@@ -491,6 +491,23 @@ media            id, workshop_id, group_id, stage_number, url, created_at
   (מוחקת את הקודמת - לכן לא אוטומטי) לבין המשך. המסכים עוברים לסדנה חדשה לבד.
 - **ייצוא:** שני הקבצים ב-/admin הם xlsx (`write-excel-file`, ארוז באתר, בלי דומיין).
 
+**סבב דרישות 2026-11-30 (אחרי שהלקוחה לא הייתה מרוצה):**
+- **סנכרון סרטון-טקסט בדילמות:** Edge Function חדשה `describe-dilemma` (פרוסה) - Gemini
+  "צופה" בסרטון (דרך ה-File API, הסרטונים גדולים מ-20MB) ומנסחת title/summary/profile_text.
+  ב-/admin: כפתור "ניסוח הטקסטים מהסרטון (AI)" בהוספה ובעריכה ("עריכה / ניסוח מהסרטון"
+  בכל כרטיס); שמירה עם שדות ריקים מנסחת לבד. לוקח ~דקה. טבלת הסנכרון בשלב 4 נבנית מהסימון
+  על profile_text, ולכן מסתנכרנת יחד איתו. גם תת-הכותרת בשלב 2 באה עכשיו מה-summary,
+  והמסכים טוענים את הדילמה מחדש כל 15 שניות (עריכה מגיעה בלי רענון).
+- **"לא לחכות לכל המחשבים":** עמודה `workshops.skip_wait_screens int[]`
+  (`supabase/add_skip_wait_screens.sql`, הורץ). ב-/admin "המתנה בין המחשבים": מתג לכל מסך,
+  "אף מחשב לא מחכה לאחר", והעברת מסך לשלב (למחשב חלופי). משפיע על השער ב-StageRouter
+  (`waitGroupsFor`) ועל "מי בחדר" בשלב 2. נבדק: מסך בשלב 8 עבר את ההמתנה מיד.
+- **סרטון ההסבר על הפרקטל:** מסך מלא לפני "ברוכות הבאות" **בכל המסכים** (כולל /screen/4),
+  פעם אחת לכל סדנה בכל מסך (sessionStorage), ובסיומו נפתח מסך הפתיחה (`IntroVideo.tsx`,
+  ב-ScreenPage). הכתובת ב-`program_stages.content.intro_video_url` של שלב 1; מחליפים ב-/admin.
+  הקובץ: `media/intro/fractal-intro.mp4` (כווץ מ-180MB ל-28MB - מגבלת העלאה 50MB). בלי קול
+  חסום: מתנגן מושתק עם "געו במסך", והנגיעה מתחילה מההתחלה עם קול. תצוגה: `/screen/1?intro=1`.
+
 ---
 
 ## 9. דומיינים שהמערכת פונה אליהם
@@ -612,11 +629,12 @@ media            id, workshop_id, group_id, stage_number, url, created_at
 
 
 
+
 <!-- cloude-code-toolbox:mcp-skills-awareness-begin -->
 
 ### MCP & Skills awareness (Claude Code ToolBox)
 
-_Last synced: 2026-11-25T22:06:36.657Z._
+_Last synced: 2026-11-29T22:29:22.937Z._
 
 - **Full report:** `.claude/cloude-code-toolbox-mcp-skills-awareness.md` in this workspace (auto-overwritten on each scan). Use it as ground truth for configured servers and skill folders.
 - **MCP:** For **live tools** in Claude Code, enable the matching server via `/mcp`. Servers are configured in `~/.claude.json` (user) and `.mcp.json` (project).

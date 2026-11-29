@@ -13,6 +13,8 @@ interface Props {
   /** false = בלי שורת "געו במסך כדי להפעיל את הקול" (נגיעה עדיין מחזירה קול). */
   soundHint?: boolean;
   onError?: () => void;
+  /** נקרא כשמתברר אם הקול נחסם (true) או מתנגן (false) */
+  onSoundBlockedChange?: (blocked: boolean) => void;
 }
 
 /**
@@ -42,9 +44,15 @@ function AutoPlayVideo({
   // המסכים. נגיעה עדיין מחזירה את הקול, רק בלי הכיתוב.
   soundHint = false,
   onError,
+  onSoundBlockedChange,
 }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [soundBlocked, setSoundBlocked] = useState(false);
+  const blockedCb = useRef(onSoundBlockedChange);
+  blockedCb.current = onSoundBlockedChange;
+  useEffect(() => {
+    blockedCb.current?.(soundBlocked);
+  }, [soundBlocked]);
 
   useEffect(() => {
     const video = videoRef.current;
