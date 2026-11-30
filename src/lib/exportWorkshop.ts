@@ -28,6 +28,9 @@ export interface WorkshopDump {
   participants: Row[];
   responses: Row[];
   media: Row[];
+  /** ספריית הדילמות והלופים שנוספו ב-/admin - חלק מהגיבוי המלא */
+  dilemmas: Row[];
+  room_loops: Row[];
 }
 
 async function selectAll(table: string, orderBy = "created_at"): Promise<Row[]> {
@@ -37,15 +40,27 @@ async function selectAll(table: string, orderBy = "created_at"): Promise<Row[]> 
 }
 
 export async function fetchWorkshopDump(): Promise<WorkshopDump> {
-  const [programs, workshops, groups, participants, responses, media] = await Promise.all([
+  const [programs, workshops, groups, participants, responses, media, dilemmas, room_loops] = await Promise.all([
     selectAll("programs"),
     selectAll("workshops"),
     selectAll("groups", "screen_number"),
     selectAll("participants"),
     selectAll("responses"),
     selectAll("media"),
+    selectAll("dilemmas", "sort_order"),
+    selectAll("room_loops", "sort_order"),
   ]);
-  return { exported_at: new Date().toISOString(), programs, workshops, groups, participants, responses, media };
+  return {
+    exported_at: new Date().toISOString(),
+    programs,
+    workshops,
+    groups,
+    participants,
+    responses,
+    media,
+    dilemmas,
+    room_loops,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -120,12 +135,14 @@ function describeResponse(
           Object.entries((data.ratings as Record<string, number> | undefined) ?? {}).map(([k, v]) => [k, [v]]),
         );
       return Object.entries(votes).map(([ratedId, stars]) => {
+        // היום כל הצבעה היא סימון כוכב אחד (שווה 1) - סופרים סימונים. קודם נכתב
+        // "ממוצע 1.0 כוכבים" לכל קבוצה, שלא אומר כלום. דירוג ישן (1-5) - ממוצע.
+        const allOnes = stars.every((s) => s === 1);
+        if (allOnes) {
+          return ["סימוני כוכב לסרטון", `${groupLabel(ratedId)}: ${stars.length} סימונים`, ""];
+        }
         const avg = stars.length ? stars.reduce((a, b) => a + b, 0) / stars.length : 0;
-        return [
-          "דירוג סרטון",
-          `${groupLabel(ratedId)}: ממוצע ${avg.toFixed(1)} כוכבים`,
-          `הצבעות: ${stars.join(", ")}`,
-        ];
+        return ["דירוג סרטון", `${groupLabel(ratedId)}: ממוצע ${avg.toFixed(1)} כוכבים`, `הצבעות: ${stars.join(", ")}`];
       });
     }
     case "closing_principle":
@@ -176,6 +193,11 @@ export function buildReadableRows(dump: WorkshopDump): string[][] {
       w.status === "active" ? "פעילה" : "הסתיימה",
       formatTime(w.created_at),
     ]);
+    // הדילמה שהובילה את הסדנה (ספריית הדילמות)
+    const dilemma = dump.dilemmas.find((d) => d.id === w.dilemma_id);
+    if (dilemma) {
+      rows.push([`סדנה ${workshopIndex.get(wid)}`, "", "", "", "הדילמה", str(dilemma.title), str(dilemma.summary), ""]);
+    }
 
     const groups = dump.groups.filter((g) => g.workshop_id === wid);
     for (const g of groups) {
@@ -259,6 +281,8 @@ function textCell(v: unknown): XlsxCell {
 
 /** טבלה גולמית מהמסד -> גיליון: עמודה לכל שדה */
 function rawSheet(rows: Row[]): XlsxCell[][] {
+  // גיליון ריק יצא בלי כלום, אפילו בלי כותרת - ונראה כמו תקלה
+  if (rows.length === 0) return [headerRow(["אין נתונים בטבלה הזו"])];
   const keys = [...new Set(rows.flatMap((r) => Object.keys(r)))];
   return [headerRow(keys), ...rows.map((r) => keys.map((k) => textCell(r[k])))];
 }
@@ -270,6 +294,8 @@ const RAW_SHEETS: { key: Exclude<keyof WorkshopDump, "exported_at">; name: strin
   { key: "responses", name: "תשובות" },
   { key: "media", name: "הקלטות" },
   { key: "programs", name: "תוכניות" },
+  { key: "dilemmas", name: "דילמות" },
+  { key: "room_loops", name: "לופים שנוספו" },
 ];
 
 /** שולפת את כל הנתונים ומורידה קובץ אקסל. מחזירה כמה פריטים יוצאו, או שגיאה. */
