@@ -48,10 +48,10 @@ const PALETTE = ["#f5300f", "#f26a50", "#f3846e", "#c8955f", "#283d5b"];
  */
 const SIMULATION_STEPS: { text: string; color: string; icon: IconName }[] = [
   { text: "בחרו משתתף אחד שיעמוד מול המצלמה", color: PALETTE[0], icon: "users" },
-  { text: "עמדו כמטר מהמסך, כך שהפנים והידיים ייכנסו למסגרת", color: PALETTE[1], icon: "camera" },
-  { text: "ודאו שהאור מגיע מלפנים - חלון מאחורי הגב יחשיך את הפנים", color: PALETTE[2], icon: "sun" },
-  { text: "דברו לאט, בקול ברור, ישירות אל המצלמה", color: PALETTE[3], icon: "volume" },
-  { text: "יש לכם 10 שניות בלבד - תכננו מראש משפט אחד ממוקד", color: PALETTE[4], icon: "clock" },
+  { text: "יש לעמוד כמטר מהמסך, כך שהפנים והידיים ייכנסו למסגרת", color: PALETTE[1], icon: "camera" },
+  { text: "יש לוודא שהאור מגיע מלפנים - חלון מאחורי הגב יחשיך את הפנים", color: PALETTE[2], icon: "sun" },
+  { text: "דבר לאט, בקול ברור, ישירות אל המצלמה", color: PALETTE[3], icon: "volume" },
+  { text: "לרשותכם 10 שניות בלבד, תכננו מראש משפט אחד ממוקד", color: PALETTE[4], icon: "clock" },
 ];
 
 /** כמה זמן עובר בין הופעת הוראה להוראה הבאה. */
