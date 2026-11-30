@@ -44,7 +44,7 @@ export interface MechanismTexts {
 
 export const MECHANISM_DEFAULTS: MechanismTexts = {
   title: "מרעיון למנגנון",
-  intro: "קחו את הרעיון הגדול ופרקו אותו לחלקים שאפשר באמת להפעיל.",
+  intro: "קחו את הרעיון ופרקו אותו לחלקים שאפשר באמת להפעיל.",
   changes_title: "מה משתנה?",
   changes: ["הוראה", "משימה", "סביבה", "תיווך", "זמן", "הערכה"],
   questions_title: "לכל שינוי יש לשאול:",
