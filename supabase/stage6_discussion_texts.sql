@@ -20,7 +20,7 @@ set duration_minutes = 20,
   'start_label', 'בואו נדבר על זה',
   'tips_title', 'טיפים לדיון טוב',
   'tips', jsonb_build_array(
-    jsonb_build_object('title', 'קודם מבינות. אחר כך פותרות.', 'text', 'אל תקפצו לפתרון בדקה הראשונה.'),
+    jsonb_build_object('title', 'קודם מבינים. אחר כך פותרים.', 'text', 'אל תקפצו לפתרון בדקה הראשונה.'),
     jsonb_build_object('title', 'תתווכחו עם הרעיון, לא עם מי שהציעה אותו.', 'text', 'רעיון טוב שורד כמה שאלות קשות.'),
     jsonb_build_object('title', 'חפשו את נקודת המינוף.', 'text', 'מה שינוי קטן יחסית שיכול לייצר שינוי גדול?'),
     jsonb_build_object('title', 'אל תסתפקו ב"צריך".', 'text', '"צריך לתת יותר יחס" זה לא פתרון. מה בדיוק עושים אחרת?'),
