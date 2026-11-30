@@ -6352,7 +6352,9 @@ html[data-skin="editorial"] .slot-input:focus::placeholder {
   background: var(--bt-coral);
 }
 .ri-text {
-  max-width: 62rem;
+  /* רחב מספיק ל"מחכים לכן במרכז ההעשרה והידע" בשורה אחת (תיקון הלקוחה 2026-11-30) */
+  max-width: none;
+  white-space: pre-line;
   margin: 0;
   font-size: clamp(2.6rem, min(5.4vw, 9vh), 6.5rem);
   font-weight: 800;
