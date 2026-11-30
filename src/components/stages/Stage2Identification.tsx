@@ -4,6 +4,7 @@ import { supabase } from "../../lib/supabase";
 import { useParticipants } from "../../hooks/useParticipants";
 import type { Group } from "../../types/group";
 import AutoPlayVideo from "../AutoPlayVideo";
+import BlockedVideoBar from "../BlockedVideoBar";
 import StageShell from "../StageShell";
 import FractalFullscreen from "../FractalFullscreen";
 import TipBubbles from "../TipBubbles";
@@ -870,6 +871,34 @@ function RoomStatusNames({
  * בשלב 5 (ראו סעיף 10 ב-CLAUDE.md): בלעדיו קבוצה שסיימה לצפות יושבת מול
  * מסך נעול עד שהשעון ייגמר. הטיימר עדיין מעביר לבד אם לא לוחצים.
  */
+/**
+ * סרטון הדילמה על כל המסך. אם הסינון (NetFree) חוסם אותו - הסרטון נשאר
+ * במקומו (ו-NetFree מציג עליו את מסך החסימה שלו), ומעליו פס עם "המשך"
+ * (2026-11-30, בקשת המפתחת: "לראות ששם אמור להיות סרטון הדילמה"). קודם
+ * דילגנו מיד לשלב הבא, ולא היה אפשר לדעת שהיה כאן סרטון.
+ */
+function DilemmaVideoFull({ src, title, onAdvance }: { src: string; title?: string; onAdvance: () => void }) {
+  const [failed, setFailed] = useState(false);
+  return createPortal(
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black">
+      <AutoPlayVideo
+        src={src}
+        fill
+        loop={false}
+        controls={false}
+        soundHint={false}
+        onEnded={onAdvance}
+        onError={() => setFailed(true)}
+        className="h-full w-full object-contain"
+      />
+      {failed && (
+        <BlockedVideoBar title={title ? `סרטון הדילמה: ${title}` : "סרטון הדילמה"} onContinue={onAdvance} />
+      )}
+    </div>,
+    document.body,
+  );
+}
+
 function DilemmaVideo({
   content,
   onAdvance,
@@ -886,20 +915,12 @@ function DilemmaVideo({
     portal ל-body: שכבה fixed בתוך המעבר המונפש נמדדת לא נכון (באג 6).
   */
   if (content?.dilemma_video_url) {
-    return createPortal(
-      <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black">
-        <AutoPlayVideo
-          src={content.dilemma_video_url}
-          fill
-          loop={false}
-          controls={false}
-          soundHint={false}
-          onEnded={onAdvance}
-          onError={onAdvance}
-          className="h-full w-full object-contain"
-        />
-      </div>,
-      document.body,
+    return (
+      <DilemmaVideoFull
+        src={content.dilemma_video_url}
+        title={content.dilemma_title}
+        onAdvance={onAdvance}
+      />
     );
   }
 

@@ -6638,48 +6638,40 @@ html[data-skin="editorial"] .slot-input:focus::placeholder {
   font-size: 1rem;
   font-weight: 700;
 }
-.intro-video__failed {
-  position: absolute;
-  inset: 0;
-  background: #f4f6fb;
-}
-.intro-video__failed-poster {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.intro-video__failed-box {
-  position: absolute;
+/* פס "כאן מתנגן סרטון" מעל סרטון שהסינון חוסם (BlockedVideoBar). למעלה ובשכבה
+   הגבוהה ביותר - מעל מסך החסימה של NetFree, בלי להסתיר את הכפתור שבמרכזו. */
+.blocked-video-bar {
+  position: fixed;
   inset-inline: 0;
-  bottom: 0;
+  top: 0;
+  z-index: 2147483647;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 0.6rem 2rem;
-  padding: 1.4rem 2rem;
+  justify-content: space-between;
+  gap: 0.8rem 2rem;
+  padding: 1.1rem 2.2rem;
   background: #2a4286;
   color: #fff;
-  text-align: center;
+  font-family: Heebo, system-ui, sans-serif;
+  direction: rtl;
 }
-.intro-video__failed-title {
+.blocked-video-bar__title {
   margin: 0;
   font-size: clamp(1.4rem, 2.2vw, 2.4rem);
   font-weight: 800;
 }
-.intro-video__failed-text {
-  margin: 0;
-  font-size: clamp(1rem, 1.4vw, 1.5rem);
+.blocked-video-bar__sub {
+  margin: 0.2rem 0 0;
+  font-size: clamp(1rem, 1.3vw, 1.4rem);
   color: rgba(255, 255, 255, 0.85);
 }
-.intro-video__continue {
+.blocked-video-bar__btn {
   min-height: 64px;
-  padding: 0 3rem;
+  padding: 0 3.2rem;
   background: #f25740;
   color: #fff;
-  font-size: 1.3rem;
+  font-size: 1.35rem;
   font-weight: 800;
   border-radius: 4px;
 }
