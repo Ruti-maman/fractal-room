@@ -68,7 +68,9 @@ function ScreenPage() {
     | undefined;
   const introUrl = introContent?.intro_video_url;
   const introPoster = introContent?.intro_poster_url;
-  const introKey = workshop ? `fractal-intro-${workshop.id}` : "";
+  // לפי סדנה **ולפי מסך**: בלי מספר המסך, מעבר באותו דפדפן מ-/screen/1 ל-/screen/2
+  // "זכר" שהסרטון כבר הוצג - ומסכים 2-4 דילגו עליו (נתפס בבדיקת המפתחת).
+  const introKey = workshop ? `fractal-intro-${workshop.id}-${screenNumber}` : "";
   const [introSeen, setIntroSeen] = useState<string | null>(null);
   const introAlreadySeen = (() => {
     if (!introKey) return true;
