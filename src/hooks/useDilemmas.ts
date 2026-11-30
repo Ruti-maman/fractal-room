@@ -43,7 +43,8 @@ export function useDilemma(dilemmaId: string | null | undefined) {
       return;
     }
     let alive = true;
-    setLoading(true);
+    // בלי setLoading(true) בהחלפת דילמה: "טוען" מסיר את כל המסך (ScreenPage),
+    // והקבוצה הייתה מאבדת את מה שעל המסך. הטקסטים פשוט מתחלפים כשהחדשה מגיעה.
     const load = () =>
       supabase
         .from("dilemmas")

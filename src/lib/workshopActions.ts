@@ -176,7 +176,19 @@ export async function getAdminWorkshop(): Promise<{
  * בוחרת את הדילמה שתוביל את הסדנה הפעילה. המסכים מתעדכנים לבד (realtime על
  * workshops), כך שאפשר לבחור גם אחרי שהמסכים בחדר כבר פתוחים.
  */
-export async function setWorkshopDilemma(workshopId: string, dilemmaId: string | null): Promise<string | null> {
-  const { error } = await supabase.from("workshops").update({ dilemma_id: dilemmaId }).eq("id", workshopId);
-  return error ? error.message : null;
+export async function setWorkshopDilemma(dilemmaId: string | null): Promise<string | null> {
+  /*
+    תמיד על הסדנה שפעילה **ברגע הלחיצה** (באג שנתפס 2026-11-30): קודם נשמר
+    מזהה הסדנה מטעינת /admin. אחרי "סדנה חדשה" באותו דף, הבחירה נכתבה על
+    הסדנה הישנה שכבר נמחקה - "נבחרה" הוצג, אבל המסכים נשארו על הדילמה הקודמת.
+    .select() - כדי לוודא שבאמת עודכנה שורה, ולא רק שלא הייתה שגיאה.
+  */
+  const { data, error } = await supabase
+    .from("workshops")
+    .update({ dilemma_id: dilemmaId })
+    .eq("status", "active")
+    .select("id");
+  if (error) return error.message;
+  if (!data || data.length === 0) return "אין סדנה פעילה. פתחו סדנה חדשה ואז בחרו דילמה.";
+  return null;
 }

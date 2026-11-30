@@ -56,20 +56,26 @@ function DilemmaLibrary() {
     toast("הדילמה נמחקה.", { tone: "ok" });
   }
 
+  // נטען מחדש כל כמה שניות: אחרי "סדנה חדשה" באותו דף, הכרטיס המסומן ו"הדילמה
+  // שמובילה את הסדנה" מראים את הסדנה הפעילה עכשיו, לא את זו מטעינת הדף
   useEffect(() => {
-    getAdminWorkshop().then((r) => {
-      if (r.error) setError(r.error);
-      setInfo({ workshopId: r.workshopId, programId: r.programId, dilemmaId: r.dilemmaId });
-    });
+    const load = () =>
+      getAdminWorkshop().then((r) => {
+        setError(r.error);
+        setInfo((s) =>
+          s.workshopId === r.workshopId && s.programId === r.programId && s.dilemmaId === r.dilemmaId
+            ? s
+            : { workshopId: r.workshopId, programId: r.programId, dilemmaId: r.dilemmaId },
+        );
+      });
+    load();
+    const t = window.setInterval(load, 4000);
+    return () => window.clearInterval(t);
   }, []);
 
   async function choose(id: string) {
-    if (!info.workshopId) {
-      toast("אין סדנה פעילה. פתחו סדנה חדשה ואז בחרו דילמה.", { tone: "danger" });
-      return;
-    }
     setSaving(id);
-    const err = await setWorkshopDilemma(info.workshopId, id);
+    const err = await setWorkshopDilemma(id);
     setSaving(null);
     if (err) {
       toast(`הבחירה לא נשמרה: ${err}`, { tone: "danger" });
