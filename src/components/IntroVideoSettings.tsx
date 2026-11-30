@@ -47,6 +47,8 @@ function IntroVideoSettings() {
     const content = { ...((data?.content as Record<string, unknown> | null) ?? {}) };
     if (next) content.intro_video_url = next;
     else delete content.intro_video_url;
+    // התמונה מהסרטון הקודם כבר לא מתאימה לסרטון חדש
+    delete content.intro_poster_url;
     const { error } = await supabase
       .from("program_stages")
       .update({ content })

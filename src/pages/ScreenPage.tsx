@@ -63,8 +63,11 @@ function ScreenPage() {
     המסכים (2026-11-30, דרישת הלקוחה). מוצג פעם אחת לכל סדנה בכל מסך, כל עוד
     המסך בפתיחה (שלב 1). רענון אחרי שנגמר - לא מתחיל אותו שוב.
   */
-  const introUrl = (stages.find((s) => s.stage_number === 1)?.content as { intro_video_url?: string } | undefined)
-    ?.intro_video_url;
+  const introContent = stages.find((s) => s.stage_number === 1)?.content as
+    | { intro_video_url?: string; intro_poster_url?: string }
+    | undefined;
+  const introUrl = introContent?.intro_video_url;
+  const introPoster = introContent?.intro_poster_url;
   const introKey = workshop ? `fractal-intro-${workshop.id}` : "";
   const [introSeen, setIntroSeen] = useState<string | null>(null);
   const introAlreadySeen = (() => {
@@ -144,9 +147,9 @@ function ScreenPage() {
   const previewingLoop = screenNumber === ROOM_SCREEN && new URLSearchParams(location.search).has("loop");
   // ?intro=1 - תצוגה מקדימה של סרטון הפתיחה בכל מסך, בלי לפתוח סדנה חדשה
   const previewIntro = new URLSearchParams(location.search).get("intro") === "1" && introSeen !== "preview";
-  if (introUrl && previewIntro) return <IntroVideo src={introUrl} onDone={() => setIntroSeen("preview")} />;
+  if (introUrl && previewIntro) return <IntroVideo src={introUrl} poster={introPoster} onDone={() => setIntroSeen("preview")} />;
   if (introUrl && !introAlreadySeen && !askFresh && !previewingLoop && (roomAtOpening || groupAtOpening)) {
-    return <IntroVideo src={introUrl} onDone={markIntroSeen} />;
+    return <IntroVideo src={introUrl} poster={introPoster} onDone={markIntroSeen} />;
   }
 
   // המסך הרביעי: לא קבוצה - מציג את כל החדר (בלי myGroup, בלי "הבא")

@@ -21,10 +21,10 @@ import { dilemmaVideoSrc } from "../lib/dilemmaVideo";
  */
 const MAX_MS = 6 * 60 * 1000;
 
-/** כמה זמן מוצגת ההודעה "הסרטון לא נטען" לפני שממשיכים */
-const FAILED_NOTICE_MS = 6000;
+/** כמה זמן מוצג מסך "הסרטון חסום" לפני שממשיכים לבד (יש גם כפתור "המשך") */
+const FAILED_NOTICE_MS = 20000;
 
-function IntroVideo({ src, onDone }: { src: string; onDone: () => void }) {
+function IntroVideo({ src, poster, onDone }: { src: string; poster?: string; onDone: () => void }) {
   const [blocked, setBlocked] = useState(false);
   // הסרטון לא נטען (בפועל: NetFree חוסם קובצי וידאו - HTTP 418). במקום לדלג
   // בשקט - הודעה ברורה לכמה שניות, ואז ממשיכים, כדי שיהיה ברור מה קרה.
@@ -61,14 +61,23 @@ function IntroVideo({ src, onDone }: { src: string; onDone: () => void }) {
           window.setTimeout(finish, FAILED_NOTICE_MS);
         }}
         onSoundBlockedChange={setBlocked}
+        poster={poster}
         className="intro-video__media"
       />
+      {/* הסרטון חסום (NetFree): התמונה מהסרטון על כל המסך + הסבר וכפתור
+          המשך - כדי שיהיה ברור שהסרטון קיים ורק הסינון מונע אותו */}
       {failed && (
         <div className="intro-video__failed" role="alert">
-          <p className="intro-video__failed-title">סרטון ההסבר על הפרקטל לא נטען</p>
-          <p className="intro-video__failed-text">
-            ייתכן שהסינון ברשת חוסם סרטונים. ממשיכים לסדנה בעוד כמה שניות...
-          </p>
+          {poster && <img className="intro-video__failed-poster" src={poster} alt="" />}
+          <div className="intro-video__failed-box">
+            <p className="intro-video__failed-title">סרטון ההסבר על הפרקטל</p>
+            <p className="intro-video__failed-text">
+              הסרטון לא יכול להתנגן ברשת הזו - הסינון (NetFree) חוסם סרטונים עד לאישור.
+            </p>
+            <button type="button" className="intro-video__continue" onClick={finish}>
+              המשך לסדנה
+            </button>
+          </div>
         </div>
       )}
       {blocked && !failed && (
@@ -77,9 +86,11 @@ function IntroVideo({ src, onDone }: { src: string; onDone: () => void }) {
           געו במסך להפעלת הסרטון עם קול
         </div>
       )}
-      <button type="button" className="intro-video__skip" onClick={finish}>
-        דילוג
-      </button>
+      {!failed && (
+        <button type="button" className="intro-video__skip" onClick={finish}>
+          דילוג
+        </button>
+      )}
     </div>
   );
 }

@@ -5,3 +5,9 @@ update program_stages
 set content = jsonb_set(content, '{intro_video_url}',
   to_jsonb('https://zbgsishvublrwfzhiail.supabase.co/storage/v1/object/public/media/intro/fractal-intro.mp4'::text))
 where stage_number = 1;
+
+-- תמונה מתוך הסרטון (פריים ב-4.5 שניות): מוצגת כשהסינון חוסם את הסרטון,
+-- כדי שיהיה ברור שהסרטון קיים. הקובץ באתר עצמו (public/brand) - תמונות לא נחסמות.
+update program_stages
+set content = jsonb_set(content, '{intro_poster_url}', to_jsonb('/brand/fractal-intro-poster.jpg'::text))
+where stage_number = 1;

@@ -13,6 +13,8 @@ interface Props {
   /** false = בלי שורת "געו במסך כדי להפעיל את הקול" (נגיעה עדיין מחזירה קול). */
   soundHint?: boolean;
   onError?: () => void;
+  /** תמונה שמוצגת עד שהסרטון נטען */
+  poster?: string;
   /** נקרא כשמתברר אם הקול נחסם (true) או מתנגן (false) */
   onSoundBlockedChange?: (blocked: boolean) => void;
 }
@@ -45,6 +47,7 @@ function AutoPlayVideo({
   soundHint = false,
   onError,
   onSoundBlockedChange,
+  poster,
 }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [soundBlocked, setSoundBlocked] = useState(false);
@@ -117,6 +120,7 @@ function AutoPlayVideo({
       <video
         ref={videoRef}
         src={src}
+        poster={poster}
         autoPlay
         playsInline
         // רץ בלופ: המסך לא נשאר על פריים קפוא בזמן שהקבוצה עדיין צופה/מדברת
