@@ -29,7 +29,21 @@ import { LoadingState, Skeleton } from "../ui/Feedback";
 import { cx } from "../../lib/cx";
 import Stage7Mechanism, { MECHANISM_DEFAULTS, type MechanismTexts } from "./Stage7Mechanism";
 
-const RECORD_SECONDS = 10;
+/*
+  עד 10 דקות הקלטה (2026-11-30, דרישת הלקוחה: "שיהיה לרשותם 10 דקות להסריט את
+  עצמם"). קודם 10 שניות. "סיימתי" עוצר מתי שרוצים - 10 דקות הן המקסימום.
+  כדי שהקובץ ייכנס למגבלת ההעלאה של סופאבייס (50MB): וידאו ~300kbps + קול
+  64kbps = כ-27MB ל-10 דקות. הפנים והקול נשארים ברורים.
+*/
+const RECORD_SECONDS = 10 * 60;
+const RECORDER_OPTIONS: MediaRecorderOptions = { videoBitsPerSecond: 300_000, audioBitsPerSecond: 64_000 };
+/** מגבלת ההעלאה של סופאבייס בתוכנית החינמית, עם מרווח ביטחון */
+const MAX_UPLOAD_BYTES = 48 * 1024 * 1024;
+/*
+  בלי תמלול וכתוביות (2026-11-30, בקשת הלקוחה). הקוד נשאר - להחזיר = true.
+  (תמלול של הקלטה ארוכה גם חורג ממגבלת 20MB של Gemini בשליחה ישירה.)
+*/
+const TRANSCRIPTS_ENABLED = false;
 /** כמה פעמים אפשר להקליט (לבקשת הלקוחה). בניסיון האחרון מופיע "ניסיון אחרון". */
 const MAX_ATTEMPTS = 3;
 const COUNTDOWN_SECONDS = 3;
@@ -51,7 +65,7 @@ const SIMULATION_STEPS: { text: string; color: string; icon: IconName }[] = [
   { text: "יש לעמוד כמטר מהמסך, כך שהפנים והידיים ייכנסו למסגרת", color: PALETTE[1], icon: "camera" },
   { text: "יש לוודא שהאור מגיע מלפנים - חלון מאחורי הגב יחשיך את הפנים", color: PALETTE[2], icon: "sun" },
   { text: "דבר לאט, בקול ברור, ישירות אל המצלמה", color: PALETTE[3], icon: "volume" },
-  { text: "לרשותכם 10 שניות בלבד, תכננו מראש משפט אחד ממוקד", color: PALETTE[4], icon: "clock" },
+  { text: "לרשותכם עד 10 דקות, תכננו מראש", color: PALETTE[4], icon: "clock" },
 ];
 
 /** כמה זמן עובר בין הופעת הוראה להוראה הבאה. */
@@ -527,7 +541,13 @@ function SolutionAndRecord({
     if (!streamRef.current) return;
     setAttempts((a) => a + 1);
     chunksRef.current = [];
-    const recorder = new MediaRecorder(streamRef.current);
+    let recorder: MediaRecorder;
+    try {
+      recorder = new MediaRecorder(streamRef.current, RECORDER_OPTIONS);
+    } catch {
+      // דפדפן ישן שלא מקבל הגדרות קצב - ברירת המחדל שלו
+      recorder = new MediaRecorder(streamRef.current);
+    }
     recorder.ondataavailable = (e) => chunksRef.current.push(e.data);
     // בסוף ההקלטה לא מעלים מיד: הקבוצה בוחרת בין "שליחה" ל"הקלטה חוזרת"
     recorder.onstop = () => setStatus("review");
@@ -606,6 +626,12 @@ function SolutionAndRecord({
     // ועותק כקובץ בתוך הפרויקט (public/recordings) - כך ההקלטות נוסעות עם
     // תיקיית הפרויקט לכל מחשב, ונטענות משם בלי אינטרנט ובלי סינון.
     await saveClipToProject(workshopId, myGroup.id, blob);
+    // דפדפן שהתעלם מהגדרת הקצב עלול לייצר קובץ גדול מהמגבלה - הודעה ברורה במקום שגיאה סתומה
+    if (blob.size > MAX_UPLOAD_BYTES) {
+      setStatus("error");
+      setError("ההקלטה ארוכה מדי לשמירה. נסו הקלטה קצרה יותר.");
+      return;
+    }
     const path = `${workshopId}/${myGroup.id}-${Date.now()}.webm`;
     const { error: uploadError } = await supabase.storage.from("media").upload(path, blob);
     if (uploadError) {
@@ -624,7 +650,7 @@ function SolutionAndRecord({
       })
       .then();
     // תמלול לכתוביות - רץ ברקע, לא מעכב את המעבר למסך ההמתנה
-    requestTranscript(workshopId, myGroup.id);
+    if (TRANSCRIPTS_ENABLED) requestTranscript(workshopId, myGroup.id);
     streamRef.current?.getTracks().forEach((t) => t.stop());
     onDone();
   }
@@ -1701,6 +1727,7 @@ function SharedViewing({
   */
   const retriedRef = useRef<Set<string>>(new Set());
   useEffect(() => {
+    if (!TRANSCRIPTS_ENABLED) return;
     const t = window.setTimeout(() => {
       for (const m of media) {
         if (transcripts[m.group_id]?.length || retriedRef.current.has(m.group_id)) continue;
@@ -1844,7 +1871,7 @@ function SharedViewing({
                     url={clip.url}
                     title={g.name ?? `מסך ${g.screen_number}`}
                         inProject={projectClips.includes(g.id)}
-                        segments={transcripts[g.id]}
+                        segments={TRANSCRIPTS_ENABLED ? transcripts[g.id] : undefined}
                         height={clipH}
                       />
                     </div>
