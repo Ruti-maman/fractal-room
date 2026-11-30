@@ -50,7 +50,10 @@ function IntroVideo({ src, poster, onDone }: { src: string; poster?: string; onD
         requestKioskPermissions();
       }}
     >
-      <AutoPlayVideo
+      {/* כשחסום - מסירים את הסרטון: NetFree מלביש על סרטון חסום שכבה משלו
+          ("שלח בקשה לבדיקה") שהסתירה את מסך ההסבר ואת כפתור ההמשך. את
+          הבקשה לבדיקה שולחים מ-/admin, שם הסרטונים מוצגים בנגן רגיל. */}
+      {!failed && <AutoPlayVideo
         src={dilemmaVideoSrc(src) ?? src}
         fill
         loop={false}
@@ -63,7 +66,7 @@ function IntroVideo({ src, poster, onDone }: { src: string; poster?: string; onD
         onSoundBlockedChange={setBlocked}
         poster={poster}
         className="intro-video__media"
-      />
+      />}
       {/* הסרטון חסום (NetFree): התמונה מהסרטון על כל המסך + הסבר וכפתור
           המשך - כדי שיהיה ברור שהסרטון קיים ורק הסינון מונע אותו */}
       {failed && (
