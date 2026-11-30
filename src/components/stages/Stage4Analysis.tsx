@@ -1491,7 +1491,8 @@ function Stage4Marking({
             iconAfter="arrowNext"
             onClick={() => setStep("functioning_picture")}
           >
-            המשך לניסוח תמונת תפקוד כוללת
+            {/* "המשיכו" ולא "המשך" - תיקון ניסוח של הלקוחה (2026-11-30) */}
+            המשיכו לניסוח תמונת תפקוד כוללת
           </GlassButton>
         }
       >
