@@ -139,7 +139,8 @@ function describeResponse(
         // "ממוצע 1.0 כוכבים" לכל קבוצה, שלא אומר כלום. דירוג ישן (1-5) - ממוצע.
         const allOnes = stars.every((s) => s === 1);
         if (allOnes) {
-          return ["סימוני כוכב לסרטון", `${groupLabel(ratedId)}: ${stars.length} סימונים`, ""];
+          const count = stars.length === 1 ? "סימון אחד" : `${stars.length} סימונים`;
+          return ["סימוני כוכב לסרטון", `${groupLabel(ratedId)}: ${count}`, ""];
         }
         const avg = stars.length ? stars.reduce((a, b) => a + b, 0) / stars.length : 0;
         return ["דירוג סרטון", `${groupLabel(ratedId)}: ממוצע ${avg.toFixed(1)} כוכבים`, `הצבעות: ${stars.join(", ")}`];
