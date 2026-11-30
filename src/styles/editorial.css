@@ -6729,6 +6729,27 @@ html[data-skin="editorial"] .slot-input:focus::placeholder {
 .ds-row > * {
   flex: 1 1 10rem;
 }
+/* בחירת צליל: הרשימה רחבה, הכפתורים בגודל טבעי */
+.ds-sound {
+  align-items: center;
+}
+.ds-sound > .ds-upload,
+.ds-sound > button {
+  flex: 0 0 auto;
+}
+.ds-custom-style {
+  align-items: center;
+}
+.ds-custom-style img {
+  flex: 0 0 auto;
+  max-width: 14rem;
+  max-height: 8rem;
+  object-fit: contain;
+  border: 1px solid var(--ed-line, #0b1b3f33);
+}
+.ds-custom-style > .ds-upload {
+  flex: 0 0 auto;
+}
 .ds-panels {
   list-style: none;
   margin: 0;

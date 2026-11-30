@@ -21,10 +21,26 @@ const API = "https://generativelanguage.googleapis.com/v1beta";
 const TEXT_MODELS = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite"];
 /** זמן מקסימלי לבקשה אחת ל-Gemini לפני שעוברים למודל הבא */
 const TEXT_TIMEOUT_MS = 40_000;
-const IMAGE_MODELS = ["gemini-3.1-flash-image", "gemini-2.5-flash-image", "gemini-3-pro-image"];
+// Pro קודם (2026-12-01): לפי ההשוואות הוא החזק ביותר בעקביות דמויות. יקר יותר (~50 אגורות
+// לציור), ולכן אם הוא נכשל/איטי עוברים לזולים.
+const IMAGE_MODELS = ["gemini-3-pro-image", "gemini-3.1-flash-image", "gemini-2.5-flash-image"];
+const IMAGE_TIMEOUT_MS = 75_000;
 const STORAGE = "https://zbgsishvublrwfzhiail.supabase.co/storage/v1/object/public/media/styles";
 
+// ארבעת הסגנונות של סרטוני הספרייה (2026-12-01). "custom" = תמונת דוגמה שהמנהלת מעלה.
 const STYLES: Record<string, { ref: string; prompt: string }> = {
+  paper: {
+    ref: `${STORAGE}/style-paper.jpg`,
+    prompt:
+      "Flat paper cut-out illustration, layered colored paper with soft subtle shadows, simple shapes, " +
+      "pastel sky and warm wood tones, small cute characters with round faces, full-bleed scene (no frame).",
+  },
+  felt: {
+    ref: `${STORAGE}/style-felt.jpg`,
+    prompt:
+      "Handmade felt and fabric craft style, visible stitched edges and fabric textures, burlap/linen background, " +
+      "small cute felt doll characters, full-bleed scene (no frame).",
+  },
   comic: {
     ref: `${STORAGE}/style-comic.jpg`,
     prompt:
@@ -43,7 +59,9 @@ const STYLES: Record<string, { ref: string; prompt: string }> = {
 const MODESTY =
   "All characters are Orthodox Jewish girls and women in a girls' school: modest clothing only - " +
   "long sleeves, high collars, skirts well below the knee, no trousers; girls with braids or ponytails, " +
-  "married women with covered hair. No boys or men. No text, letters or words anywhere in the image. " +
+  "married women with covered hair. No boys or men. " +
+  "School uniform as in the reference videos: pink long-sleeved blouse and burgundy/maroon pleated skirt. " +
+  "Teachers wear a modest long dark-blue dress. No text, letters or words anywhere in the image. " +
   "Leave clear empty space in the upper part of the panel for speech bubbles that will be added later.";
 
 function json(body: unknown, status = 200) {
@@ -88,12 +106,17 @@ async function textJson(apiKey: string, prompt: string, schema: unknown) {
   throw new Error(`כתיבת התסריט נכשלה (${last})`);
 }
 
+// מזהי הצלילים - חייבים להתאים ל-src/lib/studioSounds.ts (הצלילים עצמם נוצרים בדפדפן)
+const MUSIC_IDS = ["none", "soft", "playful", "tension"];
+const EFFECT_IDS = ["none", "bell", "clock", "murmur", "knock", "whoosh", "chime", "writing"];
+
 const SCRIPT_SCHEMA = {
   type: "OBJECT",
   properties: {
     title: { type: "STRING" },
     summary: { type: "STRING" },
     profile_text: { type: "STRING" },
+    music: { type: "STRING", enum: MUSIC_IDS },
     panels: {
       type: "ARRAY",
       items: {
@@ -101,6 +124,7 @@ const SCRIPT_SCHEMA = {
         properties: {
           scene: { type: "STRING" },
           caption: { type: "STRING" },
+          sound: { type: "STRING", enum: EFFECT_IDS },
           bubbles: {
             type: "ARRAY",
             items: {
@@ -110,11 +134,11 @@ const SCRIPT_SCHEMA = {
             },
           },
         },
-        required: ["scene", "caption", "bubbles"],
+        required: ["scene", "caption", "sound", "bubbles"],
       },
     },
   },
-  required: ["title", "summary", "profile_text", "panels"],
+  required: ["title", "summary", "profile_text", "music", "panels"],
 };
 
 async function writeScript(apiKey: string, b: Record<string, unknown>) {
@@ -130,6 +154,8 @@ async function writeScript(apiKey: string, b: Record<string, unknown>) {
     "- scene: תיאור הציור **באנגלית** למודל תמונות: מי בפאנל, מה עושים, תנוחות והבעות, מה ברקע. תאר את הדמויות בעקביות (אותו מראה בכל פאנל: צבע שיער, צמות, צבע חולצה). בלי טקסט בתמונה.",
     "- caption: כיתוב קצר בעברית לפינת הפאנל (למשל: \"עוד עשרים דקות לשיעור...\"), או מחרוזת ריקה.",
     "- bubbles: 0-2 בלונים בעברית, כל אחד עד 8 מילים. kind = speech או thought. side = right / left / center (איפה הדמות שמדברת).",
+    "- sound: אפקט קולי שמתאים לפאנל: bell (צלצול בית ספר), clock (תקתוק שעון - המתנה/שעמום), murmur (רחש כיתה/רעש), knock (דפיקה בדלת), whoosh (מעבר/הפתעה), chime (רגע של הבנה), writing (כתיבה בעיפרון), או none.",
+    "- music (פעם אחת לכל הסרטון): soft (רגוע/רגשי), playful (קליל/יומיומי), tension (מתח/קונפליקט), או none.",
     "בנוסף, לסדנה עצמה:",
     "- title: כותרת קצרה לדילמה, 2-6 מילים.",
     "- summary: משפט אחד או שניים, עד 140 תווים, שמסתיים בשאלה פדגוגית פתוחה.",
@@ -151,26 +177,46 @@ async function toBase64(url: string): Promise<string | null> {
 }
 
 async function drawPanel(apiKey: string, b: Record<string, unknown>) {
-  const style = STYLES[String(b.style)] ?? STYLES.comic;
-  const ref = await toBase64(style.ref);
+  // "custom": תמונת הסגנון מגיעה מהדפדפן (המנהלת העלתה), בלי תיאור סגנון קבוע
+  const custom = String(b.style) === "custom" && typeof b.style_image === "string";
+  const style = custom ? null : STYLES[String(b.style)] ?? STYLES.comic;
+  const ref = custom ? String(b.style_image) : await toBase64(style!.ref);
+  // עקביות דמויות: הפאנל הראשון שכבר צויר נשלח כדוגמה לדמויות
+  const charRef = typeof b.character_ref === "string" && b.character_ref ? String(b.character_ref) : null;
   const prompt =
-    `Draw ONE wide 16:9 illustration panel for a short educational comic. Match the art style of the reference image exactly ` +
-    `(line weight, colors, character design), but draw a NEW scene: ${String(b.scene ?? "")}\n` +
-    `Style: ${style.prompt}\n${MODESTY}`;
+    `Draw ONE wide 16:9 illustration panel for a short educational story video. Match the art style of the FIRST reference image exactly ` +
+    `(technique, line weight, colors, textures, character design), but draw a NEW scene: ${String(b.scene ?? "")}\n` +
+    (style ? `Style: ${style.prompt}\n` : "") +
+    (charRef
+      ? "The SECOND reference image is an earlier panel of this same story: keep the SAME characters - identical faces, " +
+        "hair color and hairstyle, clothing and proportions - so they are clearly recognizable as the same people.\n"
+      : "") +
+    MODESTY;
   const parts: unknown[] = [{ text: prompt }];
-  if (ref) parts.push({ inline_data: { mime_type: "image/jpeg", data: ref } });
+  if (ref) parts.push({ inline_data: { mime_type: custom ? String(b.style_mime || "image/jpeg") : "image/jpeg", data: ref } });
+  if (charRef) parts.push({ inline_data: { mime_type: "image/jpeg", data: charRef } });
 
   let sawQuota = false;
   let last = "";
+  const started = Date.now();
   for (const model of IMAGE_MODELS) {
-    const res = await fetch(`${API}/models/${model}:generateContent?key=${apiKey}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts }],
-        generationConfig: { responseModalities: ["TEXT", "IMAGE"], imageConfig: { aspectRatio: "16:9" } },
-      }),
-    });
+    // שהפונקציה תספיק לענות לפני הקטיעה של 150 שניות
+    if (Date.now() - started > 70_000) break;
+    let res: Response;
+    try {
+      res = await fetch(`${API}/models/${model}:generateContent?key=${apiKey}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(IMAGE_TIMEOUT_MS),
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: { responseModalities: ["TEXT", "IMAGE"], imageConfig: { aspectRatio: "16:9" } },
+        }),
+      });
+    } catch {
+      last = `${model}: timeout`;
+      continue;
+    }
     if (!res.ok) {
       const body = await res.text();
       if (res.status === 429 && /quota|billing/i.test(body)) sawQuota = true;

@@ -4,6 +4,7 @@ import { addDilemma, uploadDilemmaVideo } from "../lib/libraryActions";
 import {
   buildStudioVideo,
   drawStudioPanel,
+  imageToJpegBase64,
   loadImage,
   renderPanel,
   VIDEO_H,
@@ -11,8 +12,17 @@ import {
   writeStudioScript,
   type StudioPanel,
   type StudioScript,
+  type StudioMusic,
   type StudioStyle,
 } from "../lib/dilemmaStudio";
+import {
+  EFFECT_LABELS,
+  MUSIC_LABELS,
+  previewSound,
+  stopPreview,
+  type EffectId,
+  type MusicId,
+} from "../lib/studioSounds";
 
 /**
  * "יצירת דילמה חדשה ב-AI" (2026-11-30, בקשת הלקוחה): המנהלת כותבת מה קורה
@@ -21,10 +31,67 @@ import {
  * משלך) -> סרטון -> נשמר כדילמה בספרייה. ראו src/lib/dilemmaStudio.ts.
  */
 
+// הסגנונות של סרטוני הספרייה (2026-12-01: "לא תמיד זה יהיה בסגנון של קומיקס")
 const STYLE_LABELS: Record<StudioStyle, string> = {
-  comic: "קומיקס צבעוני (כמו \"שיינדי מסיימת ראשונה\")",
   notebook: "ציור עיפרון במחברת (כמו \"שליש מהכיתה\")",
+  paper: "איור נייר צבעוני (חצר וכיתה)",
+  comic: "קומיקס צבעוני (כמו \"שיינדי מסיימת ראשונה\")",
+  felt: "בובות לבד ובד (עבודת יד)",
+  custom: "סגנון משלי - מעלים תמונת דוגמה",
 };
+
+const isMusic = (v: unknown): v is MusicId => typeof v === "string" && v in MUSIC_LABELS;
+const isEffect = (v: unknown): v is EffectId => typeof v === "string" && v in EFFECT_LABELS;
+
+/** בחירת צליל: רשימה מובנית + "קובץ משלי" + השמעה לדוגמה */
+function SoundPicker({
+  kind,
+  value,
+  file,
+  seconds,
+  onChange,
+}: {
+  kind: "music" | "effect";
+  value: string;
+  file?: File;
+  seconds: number;
+  onChange: (id: string, file?: File) => void;
+}) {
+  const labels: Record<string, string> = kind === "music" ? MUSIC_LABELS : EFFECT_LABELS;
+  return (
+    <div className="ds-row ds-sound">
+      <select className="lib-select" value={value} onChange={(e) => onChange(e.target.value, file)}>
+        {Object.entries(labels).map(([k, l]) => (
+          <option key={k} value={k}>
+            {l}
+          </option>
+        ))}
+        <option value="file">{file ? `קובץ: ${file.name}` : "קובץ קול משלי..."}</option>
+      </select>
+      {value === "file" && (
+        <label className="ds-upload">
+          {file ? "החלפת קובץ" : "בחירת קובץ"}
+          <input
+            type="file"
+            accept="audio/*"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) onChange("file", f);
+            }}
+          />
+        </label>
+      )}
+      <GlassButton
+        variant="ghost"
+        size="sm"
+        disabled={value === "none" || (value === "file" && !file)}
+        onClick={() => void previewSound(kind, { id: value, file }, kind === "music" ? 8 : seconds)}
+      >
+        השמעה
+      </GlassButton>
+    </div>
+  );
+}
 
 /** הבלון במקום bi, או בלון ריק בברירת מחדל (דיבור, ימין/שמאל) */
 function bubbleAt(p: StudioPanel, bi: number) {
@@ -53,7 +120,11 @@ function PanelPreview({ style, panel, index }: { style: StudioStyle; panel: Stud
 function DilemmaStudio({ programId, onClose, onSaved }: { programId: string; onClose: () => void; onSaved: () => void }) {
   const [description, setDescription] = useState("");
   const [characters, setCharacters] = useState("");
-  const [style, setStyle] = useState<StudioStyle>("comic");
+  const [style, setStyle] = useState<StudioStyle>("notebook");
+  /** "סגנון משלי": התמונה שהועלתה (תצוגה + base64 ל-AI) */
+  const [customStyle, setCustomStyle] = useState<{ url: string; data: string } | null>(null);
+  const [music, setMusic] = useState<StudioMusic>({ id: "soft" });
+  useEffect(() => stopPreview, []);
   const [panelCount, setPanelCount] = useState(6);
   const [seconds, setSeconds] = useState(5);
   const [script, setScript] = useState<StudioScript | null>(null);
@@ -75,32 +146,50 @@ function DilemmaStudio({ programId, onClose, onSaved }: { programId: string; onC
     const { script: s, error: err } = await writeStudioScript({ description, characters, panels: panelCount });
     setBusy(null);
     if (err || !s) setError(err);
-    else setScript(s);
+    else {
+      // הצעות הצליל של ה-AI (אפשר לשנות)
+      setScript({ ...s, panels: s.panels.map((p) => ({ ...p, sound: isEffect(p.sound) ? p.sound : "none" })) });
+      if (isMusic(s.music)) setMusic({ id: s.music });
+    }
   }
 
-  async function draw(i: number): Promise<boolean> {
-    if (!script) return false;
+  async function draw(i: number, panels = script?.panels): Promise<string | null> {
+    if (!script || !panels) return null;
+    if (style === "custom" && !customStyle) {
+      setError("בסגנון משלי צריך קודם להעלות תמונת דוגמה.");
+      return null;
+    }
     setBusy(`draw-${i}`);
-    const { image, error: err, billing } = await drawStudioPanel(script.panels[i].scene, style);
+    // עקביות דמויות: פאנל אחר שכבר צויר (הראשון שיש) נשלח כדוגמה לדמויות
+    const refSrc = panels.find((p, pi) => pi !== i && p.image)?.image;
+    const characterRef = refSrc ? await imageToJpegBase64(refSrc, 768) : null;
+    const { image, error: err, billing } = await drawStudioPanel(panels[i].scene, style, {
+      styleImage: style === "custom" ? customStyle?.data : null,
+      characterRef,
+    });
     setBusy(null);
     if (billing) {
       setBillingNote(true);
-      return false;
+      return null;
     }
     if (err || !image) {
       setError(err);
-      return false;
+      return null;
     }
     setPanel(i, { image });
-    return true;
+    return image;
   }
 
   async function drawAll() {
     if (!script) return;
     setError(null);
-    for (let i = 0; i < script.panels.length; i++) {
-      if (script.panels[i].image) continue;
-      if (!(await draw(i))) break;
+    // עותק מקומי, כדי שכל פאנל יקבל את הציור הקודם כדוגמה לדמויות
+    const panels = [...script.panels];
+    for (let i = 0; i < panels.length; i++) {
+      if (panels[i].image) continue;
+      const img = await draw(i, panels);
+      if (!img) break;
+      panels[i] = { ...panels[i], image: img };
     }
   }
 
@@ -118,7 +207,8 @@ function DilemmaStudio({ programId, onClose, onSaved }: { programId: string; onC
     setBusy("video");
     setProgress(0);
     try {
-      const blob = await buildStudioVideo(style, script.panels, seconds, setProgress);
+      stopPreview();
+      const blob = await buildStudioVideo(style, script.panels, seconds, setProgress, music);
       setBusy("upload");
       const up = await uploadDilemmaVideo(new File([blob], "dilemma.webm", { type: "video/webm" }));
       if (up.error || !up.url) throw new Error(up.error ?? "העלאת הסרטון נכשלה");
@@ -197,6 +287,31 @@ function DilemmaStudio({ programId, onClose, onSaved }: { programId: string; onC
             </select>
           </label>
         </div>
+        {style === "custom" && (
+          <div className="ds-row ds-custom-style">
+            {customStyle && <img src={customStyle.url} alt="תמונת הדוגמה לסגנון" />}
+            <label className="ds-upload">
+              {customStyle ? "החלפת תמונת הדוגמה" : "העלאת תמונת דוגמה לסגנון"}
+              <input
+                type="file"
+                accept="image/*"
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  if (!f) return;
+                  const url = URL.createObjectURL(f);
+                  const data = await imageToJpegBase64(url, 1024);
+                  if (data) setCustomStyle({ url, data });
+                  else setError("התמונה לא נטענה. נסו קובץ אחר (jpg / png).");
+                }}
+              />
+            </label>
+            <p className="lib-form__note">הציורים יהיו בסגנון של התמונה הזו (צבעים, טכניקה, דמויות).</p>
+          </div>
+        )}
+        <label className="lib-field">
+          <span>מוזיקת רקע לכל הסרטון</span>
+          <SoundPicker kind="music" value={music.id} file={music.file} seconds={seconds} onChange={(id, file) => setMusic({ id: id as MusicId | "file", file })} />
+        </label>
         <div className="lib-form__actions">
           <GlassButton variant="primary" onClick={makeScript} loading={busy === "script"} disabled={locked}>
             {script ? "כתיבת תסריט חדש" : "כתיבת תסריט (AI)"}
@@ -282,6 +397,16 @@ function DilemmaStudio({ programId, onClose, onSaved }: { programId: string; onC
                       </div>
                     </label>
                   ))}
+                  <label className="lib-field">
+                    <span>צליל בפאנל</span>
+                    <SoundPicker
+                      kind="effect"
+                      value={p.sound ?? "none"}
+                      file={p.soundFile}
+                      seconds={seconds}
+                      onChange={(id, file) => setPanel(i, { sound: id, soundFile: file })}
+                    />
+                  </label>
                   <details>
                     <summary className="ds-summary">תיאור הציור ל-AI (באנגלית)</summary>
                     <textarea rows={3} value={p.scene} onChange={(e) => setPanel(i, { scene: e.target.value })} dir="ltr" />
