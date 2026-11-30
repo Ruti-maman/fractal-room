@@ -182,7 +182,7 @@ export function buildReadableRows(dump: WorkshopDump): string[][] {
       const gid = str(g.id);
       push(wid, gid, "", ["קבוצה", groupLabel(gid), `הגיעה עד שלב ${str(g.current_stage)}`], null);
       for (const p of dump.participants.filter((p) => p.group_id === gid)) {
-        push(wid, gid, 2, ["משתתפת", str(p.name), ""], p.created_at);
+        push(wid, gid, 2, ["משתתף", str(p.name), ""], p.created_at);
       }
     }
 
@@ -266,7 +266,7 @@ function rawSheet(rows: Row[]): XlsxCell[][] {
 const RAW_SHEETS: { key: Exclude<keyof WorkshopDump, "exported_at">; name: string }[] = [
   { key: "workshops", name: "סדנאות" },
   { key: "groups", name: "קבוצות" },
-  { key: "participants", name: "משתתפות" },
+  { key: "participants", name: "משתתפים" },
   { key: "responses", name: "תשובות" },
   { key: "media", name: "הקלטות" },
   { key: "programs", name: "תוכניות" },

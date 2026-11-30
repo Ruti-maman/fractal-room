@@ -5,7 +5,7 @@
 
 /** טקסטי מסע ההזדהות - כולם ניתנים לעריכה מה-DB (content.identification). */
 export interface IdentificationTexts {
-  /** שורת המעבר שמופיעה בפתיחה, מעל "התחלקנה לשולחנות עבודה.". */
+  /** שורת המעבר שמופיעה בפתיחה, מעל "התחלקו לשולחנות עבודה.". */
   shape_line: string;
   tables_title: string;
   tables_text?: string;
@@ -29,20 +29,20 @@ export interface IdentificationTexts {
 */
 export const IDENTIFICATION_DEFAULTS: IdentificationTexts = {
   shape_line: "עכשיו משנים צורה, שמים את הפרקטל על השולחן.",
-  tables_title: "התחלקנה לשולחנות עבודה.",
-  participants_title: "הזינו את פרטי המשתתפות.",
-  name_title: "בחרנה שם מקורי, קצר ומייצג לקבוצה.",
+  tables_title: "התחלקו לשולחנות עבודה.",
+  participants_title: "הזינו את פרטי המשתתפים.",
+  name_title: "בחרו שם מקורי, קצר ומייצג לקבוצה.",
   name_bonus: "וצברו עליו ניקוד נוסף.",
   tips_title: "איך יוצרים שם שלא נשכח?",
   tips: [
     { title: "קצר", text: "מעט מילים, הרבה אופי." },
     { title: "קליט", text: "נכנס לראש ונשאר שם." },
-    { title: "שלכן", text: "משקף משהו מהצורה, מהאופי או מהרעיון שלכן." },
+    { title: "שלכם", text: "משקף משהו מהצורה, מהאופי או מהרעיון שלכם." },
     { title: "עם טוויסט", text: "חיבור מפתיע, משחק מילים, קריצה." },
     { title: "בלי הוראות הפעלה", text: "אם צריך להסביר אותו, הוא עוד לא מוכן." },
   ],
   summary_title: "הקבוצה שלנו:",
-  built_line: "אתן כבר חלק מהצורה, בניתן לכן פרקטל.",
+  built_line: "אתם כבר חלק מהצורה, בניתם לכם פרקטל.",
   created_line: "הקבוצה נוצרה בהצלחה",
   fractal_title: "כלל הפרקטל",
   fractal_text: "חלק קטן, אבל כבר רואים בו את השלם.",
@@ -66,5 +66,5 @@ export const ROOM_DEFAULTS: RoomTexts = {
   after_bold: "עכשיו נראה איזו צורה תצליח לעשות שינוי בדפוס.",
   // לפי האפיון: "צוותים" ולא "קבוצות" בהודעת ההמתנה
   waiting: "המערכת ממתינה לכל הצוותים...",
-  start_button: "אנחנו מתחילות, לצפייה בדילמה",
+  start_button: "אנחנו מתחילים, לצפייה בדילמה",
 };

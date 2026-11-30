@@ -161,8 +161,8 @@ function Stage1OpeningGlass({ screenNumber, content, onAdvance }: Props) {
         className="relative flex flex-none flex-col items-center gap-2 text-center"
         style={{ animation: "fade-up var(--ds-dur-slow) var(--ds-ease) both" }}
       >
-        {/* "ברוכות הבאות" נבנה מכדור אור מסתובב (אפקט "כדור" שהלקוחה שלחה) */}
-        <SphereText text="ברוכות הבאות" loop className="h-[min(7rem,13vh)] w-[min(40rem,86vw)]" />
+        {/* "ברוכים הבאים" נבנה מכדור אור מסתובב (אפקט "כדור" שהלקוחה שלחה) */}
+        <SphereText text="ברוכים הבאים" loop className="h-[min(7rem,13vh)] w-[min(40rem,86vw)]" />
       </header>
 
       <div className="relative min-h-0 w-full max-w-4xl flex-[0_1_auto]">

@@ -14,15 +14,15 @@ set content = content || jsonb_build_object(
   ),
   'identification', jsonb_build_object(
     'shape_line', 'עכשיו משנים צורה, שמים את הפרקטל על השולחן.',
-    'tables_title', 'התחלקנה לשולחנות עבודה.',
-    'participants_title', 'הזינו את פרטי המשתתפות.',
-    'name_title', 'בחרנה שם מקורי, קצר ומייצג לקבוצה.',
+    'tables_title', 'התחלקו לשולחנות עבודה.',
+    'participants_title', 'הזינו את פרטי המשתתפים.',
+    'name_title', 'בחרו שם מקורי, קצר ומייצג לקבוצה.',
     'name_bonus', 'וצברו עליו ניקוד נוסף.',
     'tips_title', 'איך יוצרים שם שלא נשכח?',
     'tips', jsonb_build_array(
       jsonb_build_object('title', 'קצר', 'text', 'מעט מילים, הרבה אופי.'),
       jsonb_build_object('title', 'קליט', 'text', 'נכנס לראש ונשאר שם.'),
-      jsonb_build_object('title', 'שלכן', 'text', 'משקף משהו מהצורה, מהאופי או מהרעיון שלכן.'),
+      jsonb_build_object('title', 'שלכם', 'text', 'משקף משהו מהצורה, מהאופי או מהרעיון שלכם.'),
       jsonb_build_object('title', 'עם טוויסט', 'text', 'חיבור מפתיע, משחק מילים, קריצה.'),
       jsonb_build_object('title', 'בלי הוראות הפעלה', 'text', 'אם צריך להסביר אותו, הוא עוד לא מוכן.')
     ),

@@ -66,7 +66,7 @@ function PracticalConclusionBanner({ workshopId, groupId }: Props) {
       >
         <p className="text-ink text-2xl leading-relaxed font-bold">{conclusion}</p>
         <p className="text-ink-3 mt-5 text-sm">
-          ניסחתן אותה בשלב 4, והיא מלווה אתכן עד סוף הסדנה.
+          ניסחתם אותה בשלב 4, והיא מלווה אתכם עד סוף הסדנה.
         </p>
       </GlassModal>,
         document.body,

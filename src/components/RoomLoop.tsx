@@ -249,7 +249,7 @@ function SlideBody({ slide, options, reveal, elapsedMs }: BodyProps) {
   if (slide.kind === "now") {
     return (
       <div className="rl-now">
-        <span className="rl-now__label">ועכשיו אצלכן</span>
+        <span className="rl-now__label">ועכשיו אצלכם</span>
         <p className="rl-now__text">
           <Lines text={slide.text} />
         </p>

@@ -107,7 +107,7 @@ function Stage1OpeningBrand({ screenNumber, content, onAdvance }: Props) {
       </div>
 
       <header className="relative flex-none text-center">
-        <RisingLetters text="ברוכות הבאות" start={0.1} className="text-[min(5rem,9vh)]" />
+        <RisingLetters text="ברוכים הבאים" start={0.1} className="text-[min(5rem,9vh)]" />
       </header>
 
       <div className="relative min-h-0 w-full max-w-4xl flex-[0_1_auto]">

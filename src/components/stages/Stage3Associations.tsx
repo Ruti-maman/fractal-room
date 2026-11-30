@@ -22,7 +22,7 @@ const INTRO_DEFAULTS: Stage3IntroTexts = {
     { text: "מצוין." },
     { text: "כי לפני שמשנים צורה," },
     { text: "צריך להבין איפה היא לא עובדת.", bold: true },
-    { text: "כתבו כל מה שעולה לכן עכשיו בראש," },
+    { text: "כתבו כל מה שעולה לכם עכשיו בראש," },
     { text: "אחת שתיים שלוש ו -", bold: true },
     { text: "רעיון / שאלה / תחושה / כיוון." },
     { text: "בשלב הזה לא מסדרים את המחשבות," },
@@ -30,7 +30,7 @@ const INTRO_DEFAULTS: Stage3IntroTexts = {
   ],
   start_label: "התחלנו",
   step1: "השלימו את כיווני המחשבה סביב השמש,",
-  step2: "לאחר מכן לחצו על ארבעה כיוונים נבחרים שיוכלו לסייע לכן בהמשך המחקר",
+  step2: "לאחר מכן לחצו על ארבעה כיוונים נבחרים שיוכלו לסייע לכם בהמשך המחקר",
   strip_hint: "לחצו על כיוון מחשבה כדי שתיבחר",
   swipe_hint: "גררו את המסך ימינה או שמאלה כדי להמשיך",
 };
@@ -419,7 +419,7 @@ function Stage3Associations({ workshopId, myGroup, content, onAdvance }: Props) 
       stage={3}
       // התגית "שמש אסוציאציות" הוסרה - בקשת המפתחת 2026-11-15
       icon="sun"
-      title="מה עולה לכן מהדילמה?"
+      title="מה עולה לכם מהדילמה?"
       // שני הצעדים מהאפיון; הצעד הנוכחי מודגש
       subtitle={
         <span className="flex flex-col items-center gap-1">
@@ -511,7 +511,7 @@ function Stage3Associations({ workshopId, myGroup, content, onAdvance }: Props) 
           {zoom && (
             <CoreZoom
               from={zoom}
-              title={content.transition_text ?? "בחרתן את ההשראות שלכן"}
+              title={content.transition_text ?? "בחרתם את ההשראות שלכם"}
               picks={selected.map((index) => slots[index].text)}
             />
           )}

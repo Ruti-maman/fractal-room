@@ -106,7 +106,7 @@ function RoomRecordings({
                 {g.name ?? `מסך ${g.screen_number}`}
               </span>
               <span className="rr-group__state">
-                {playing ? "מתנגן עכשיו" : has ? "הוקלט" : "עוד מקליטות..."}
+                {playing ? "מתנגן עכשיו" : has ? "הוקלט" : "עוד מקליטים..."}
               </span>
             </li>
           );

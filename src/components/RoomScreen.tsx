@@ -40,7 +40,7 @@ import {
  *
  * מה מוצג - לפי "שלב החדר": השלב של רוב הקבוצות (majorityStage).
  * לכל שלב יש תצוגה משלו, לפי האפיון של הלקוחה:
- *   שלב 1 - ברוכות הבאות + לוגו פרקטל + לוגו הסמינר (RoomWelcome).
+ *   שלב 1 - ברוכים הבאים + לוגו פרקטל + לוגו הסמינר (RoomWelcome).
  *   שאר השלבים - בינתיים: מצב שלוש הקבוצות (RoomStatus), עד שיוגדר מה מוצג בהם.
  *
  * טקסטים: ברירות מחדל כאן, ונדרסים מ-program_stages.content.room של אותו
@@ -115,7 +115,7 @@ function RoomScreen({ allGroups, stageNumbers, roomContent, stage2Content, stage
   const previewLoop = params?.get("loop");
   // /screen/4?loop=all - הדגמה: כל הלופים בזה אחר זה, בלי סדנה
   if (previewLoop === "all") return <AllLoopsDemo />;
-  // /screen/4?loop=gallery - ברוכות הבאות, ואז כל הלופים כריבועים לבחירה (בקשת הלקוחה)
+  // /screen/4?loop=gallery - ברוכים הבאים, ואז כל הלופים כריבועים לבחירה (בקשת הלקוחה)
   if (previewLoop === "gallery") {
     return <RoomGallery welcome={<RoomWelcome title={content?.title} />} />;
   }
@@ -374,7 +374,7 @@ function WhoIsInRoom({ groups, content }: { groups: Group[]; content?: Stage2Con
                 <b>קבוצה:</b> <span className={g.name ? "" : "wr-empty"}>{g.name ?? "טרם הזדהו"}</span>
               </p>
               <div className="wr-card__row">
-                <b>משתתפות:</b>
+                <b>משתתפים:</b>
                 {names.length > 0 && (
                   <ul className="wr-names">
                     {names.map((p) => (
@@ -428,7 +428,7 @@ function AllLoopsDemo() {
  * כלל הפרקטל, מי בחדר, הקלטות, עיקרון) - אלה ממשיכים להופיע במסך הגדול בחדר.
  */
 const GALLERY_ITEMS: GalleryItem[] = [
-  { key: "welcome", stage: 1, title: "ברוכות הבאות", kind: "welcome" },
+  { key: "welcome", stage: 1, title: "ברוכים הבאים", kind: "welcome" },
   ...["2", "3", "4", "4b", "5", "6", "8", "9"].map((key) => ({
     key,
     stage: parseInt(key, 10),
@@ -517,9 +517,9 @@ function GalleryScreen({ itemKey, step }: { itemKey: string; step?: number }) {
   return ROOM_LOOPS[itemKey] ? <RoomLoop loop={ROOM_LOOPS[itemKey]} manualIndex={step} /> : null;
 }
 
-/* --- שלב 1: ברוכות הבאות + לוגו פרקטל + לוגו הסמינר -------------------------
+/* --- שלב 1: ברוכים הבאים + לוגו פרקטל + לוגו הסמינר -------------------------
  * לפי הצילום שהלקוחה צירפה לאפיון (2026-11-19): בדיוק מסך הפתיחה של שלושת
- * המסכים - בלוק כחול עם לוגו פרקטל, "01" עם ריבוע אדום, "ברוכות הבאות" עם
+ * המסכים - בלוק כחול עם לוגו פרקטל, "01" עם ריבוע אדום, "ברוכים הבאים" עם
  * החץ הדק - אבל בלי כפתור "התחילו" (המסך הגדול לצפייה בלבד). במקום הכפתור:
  * לוגו הסמינר. */
 function DiagonalArrow({ className }: { className?: string }) {
@@ -539,7 +539,7 @@ function DiagonalArrow({ className }: { className?: string }) {
 
 function RoomWelcome({ title }: { title?: string }) {
   const [seminarLogoOk, setSeminarLogoOk] = useState(true);
-  const words = (title || "ברוכות הבאות").split(/\s+/).filter(Boolean);
+  const words = (title || "ברוכים הבאים").split(/\s+/).filter(Boolean);
   const delay = (s: number) => ({ animationDelay: `${s}s` });
 
   return (

@@ -67,7 +67,7 @@ function ProgressBar({ allGroups, myScreenNumber, totalStages }: Props) {
                 </span>
                 <span className="sm:hidden">{g.screen_number}</span>
                 {isMine && (
-                  <span className="text-ink-3 hidden flex-none text-[10px] sm:inline">(אתן)</span>
+                  <span className="text-ink-3 hidden flex-none text-[10px] sm:inline">(אתם)</span>
                 )}
               </span>
               <span className="text-ink-3 flex-none text-[11px] font-bold tabular-nums">

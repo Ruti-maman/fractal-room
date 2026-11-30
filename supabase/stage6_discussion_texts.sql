@@ -11,20 +11,20 @@ update program_stages
 set duration_minutes = 20,
     content = jsonb_build_object(
   'intro_lines', jsonb_build_array(
-    jsonb_build_object('text', 'אז מה אנחנו יכולות לשנות — כדי שמשהו טוב יותר יוכל לקרות?', 'bold', true),
-    jsonb_build_object('text', 'יש לכן 10 דקות', 'bold', true),
+    jsonb_build_object('text', 'אז מה אנחנו יכולים לשנות — כדי שמשהו טוב יותר יוכל לקרות?', 'bold', true),
+    jsonb_build_object('text', 'יש לכם 10 דקות', 'bold', true),
     jsonb_build_object('text', 'תוצר אחד ברור:'),
     jsonb_build_object('text', 'כיוון לשינוי פדגוגי עמוק ומובנה', 'bold', true),
-    jsonb_build_object('text', 'שמתייחס לדפוס שזיהיתן — ולא רק לסימפטום.')
+    jsonb_build_object('text', 'שמתייחס לדפוס שזיהיתם — ולא רק לסימפטום.')
   ),
   'start_label', 'בואו נדבר על זה',
   'tips_title', 'טיפים לדיון טוב',
   'tips', jsonb_build_array(
     jsonb_build_object('title', 'קודם מבינים. אחר כך פותרים.', 'text', 'אל תקפצו לפתרון בדקה הראשונה.'),
-    jsonb_build_object('title', 'תתווכחו עם הרעיון, לא עם מי שהציעה אותו.', 'text', 'רעיון טוב שורד כמה שאלות קשות.'),
+    jsonb_build_object('title', 'תתווכחו עם הרעיון, לא עם מי שהציע אותו.', 'text', 'רעיון טוב שורד כמה שאלות קשות.'),
     jsonb_build_object('title', 'חפשו את נקודת המינוף.', 'text', 'איזה שינוי קטן יכול לחולל שינוי גדול?'),
     jsonb_build_object('title', 'אל תסתפקו ב"צריך".', 'text', '"צריך לתת יותר יחס" זה לא פתרון. מה בדיוק עושים אחרת?'),
-    jsonb_build_object('title', 'אם כולן מסכימות מיד — תעצרו.', 'text', 'כנראה עוד לא עשיתן מספיק זום.')
+    jsonb_build_object('title', 'אם כולם מסכימים מיד — תעצרו.', 'text', 'כנראה עוד לא עשיתם מספיק זום.')
   ),
   'fractal_title', 'כלל הפרקטל',
   'fractal_text', 'תשובה טובה לא סוגרת את הדיון. היא פותחת עוד שכבה.',

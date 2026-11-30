@@ -60,7 +60,7 @@ function Stage10Principles({ workshopId, myGroup }: Props) {
       stage={10}
       icon="lightbulb"
       // הכותרת הרגילה של כל השלבים - נייבי עם הקו הכתום (בקו של כל הפרויקט)
-      title="העיקרון שעולה מהסדנה שלכן"
+      title="העיקרון שעולה מהסדנה שלכם"
       background="night"
       width="wide"
       className="s10-main"

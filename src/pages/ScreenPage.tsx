@@ -225,7 +225,7 @@ function ScreenPage() {
             // שלושת המסכים עוברים לסדנה החדשה לבד (useScreenData)
           }}
         >
-          {starting ? "פותחות סדנה חדשה..." : "סדנה חדשה מההתחלה"}
+          {starting ? "פותחים סדנה חדשה..." : "סדנה חדשה מההתחלה"}
         </GlassButton>
         <GlassButton
           variant="glass"

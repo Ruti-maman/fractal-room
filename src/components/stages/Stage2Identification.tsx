@@ -71,7 +71,7 @@ const FORM_STEPS: FormStep[] = ["tables", "participants", "name", "summary"];
 const STEP_MARKS = ["1", "2", "3", "✓"];
 /** שמות הצעדים במד האנכי שבבלוק הכחול (עיצוב "עיתונאי", 2026-11-12). */
 /* הוסרו ב-2026-11-15 והוחזרו באותו יום לבקשת המפתחת */
-const STEP_LABELS = ["שולחנות", "משתתפות", "שם הקבוצה", "סיכום"];
+const STEP_LABELS = ["שולחנות", "משתתפים", "שם הקבוצה", "סיכום"];
 
 /* ==========================================================================
    אפקטים למסך המלא של ההזדהות (בקשת הלקוחה, 2026-11-08: "תצוגה מעניינת,
@@ -162,7 +162,7 @@ function IdentificationForm({
   const tipsShownRef = useRef(false);
   const draftRef = useRef<HTMLInputElement>(null);
   /*
-    בכניסה הראשונה הכותרת "מי אתן?" עולה קודם, וההוראה של צעד 1 אחריה.
+    בכניסה הראשונה הכותרת "מי אתם?" עולה קודם, וההוראה של צעד 1 אחריה.
     בחזרה לצעד 1 - בלי השהיה.
   */
   const [firstEntry, setFirstEntry] = useState(true);
@@ -418,12 +418,12 @@ function IdentificationForm({
         )}
 
       <main className="ed-frame">
-        {/* "מי אתן?" בבולד, ושורת המעבר מתחתיה במשקל דק */}
+        {/* "מי אתם?" בבולד, ושורת המעבר מתחתיה במשקל דק */}
         <div className="ed-rise" style={{ animationDelay: "0.2s" }}>
-          {/* פס תחתון כתום מתחת ל"מי אתן?" (בקשת הלקוחה 2026-11-14) - באותו
+          {/* פס תחתון כתום מתחת ל"מי אתם?" (בקשת הלקוחה 2026-11-14) - באותו
               צבע כמו פס ההתקדמות בראש המסך */}
           <h1 className="ed-h1">
-            <span className="ed-h1__line">מי אתן?</span>
+            <span className="ed-h1__line">מי אתם?</span>
           </h1>
           <p className="ed-lead">{t.shape_line}</p>
         </div>
@@ -492,7 +492,7 @@ function IdentificationForm({
               <div className="relative flex-none">
                 {navArrows(true)}
                 {isFull ? (
-                  <p className="ed-note">הגעתן למספר המשתתפות המרבי בקבוצה ({MAX_PARTICIPANTS}).</p>
+                  <p className="ed-note">הגעתם למספר המשתתפים המרבי בקבוצה ({MAX_PARTICIPANTS}).</p>
                 ) : (
                   /* 2026-11-16: אותו שדה בדיוק, רק עם פס כתום בתחתיתו
                      (ed-line-field) */
@@ -502,8 +502,8 @@ function IdentificationForm({
                     ref={draftRef}
                     autoFocus
                     className="ed-input flex-none"
-                    placeholder="שם המשתתפת - ו-Enter"
-                    aria-label="שם משתתפת"
+                    placeholder="שם המשתתף - ו-Enter"
+                    aria-label="שם משתתף"
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}
                     onKeyDown={(e) => {
@@ -810,7 +810,7 @@ function RoomStatusNames({
                 }
               >
                 {/* תג "אתן" על הקלף של המסך הזה */}
-                {isMine && <span className="room-card__you">אתן</span>}
+                {isMine && <span className="room-card__you">אתם</span>}
                 {/* העיגול בפינה השמאלית העליונה ולא בתחילת השורה - כך "קבוצה:"
                     ו"משתתפות:" מתחילות בדיוק באותו קו, אחת מתחת לשנייה */}
                 <span
@@ -838,7 +838,7 @@ function RoomStatusNames({
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <span className="text-ink flex-none pt-1 text-xl font-extrabold">משתתפות:</span>
+                  <span className="text-ink flex-none pt-1 text-xl font-extrabold">משתתפים:</span>
                   <div className="min-h-[2.25rem] min-w-0 flex-1 pb-1">
                     {groupParticipants.length > 0 ? (
                       <ul className="flex flex-wrap gap-1.5">

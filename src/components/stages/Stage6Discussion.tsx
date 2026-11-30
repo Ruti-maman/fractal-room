@@ -38,11 +38,11 @@ import { cx } from "../../lib/cx";
   (ראו supabase/stage6_discussion_texts.sql).
 */
 const DEFAULT_INTRO: Stage6Line[] = [
-  { text: "אז מה אנחנו יכולות לשנות — כדי שמשהו טוב יותר יוכל לקרות?", bold: true },
-  { text: "יש לכן 10 דקות", bold: true },
+  { text: "אז מה אנחנו יכולים לשנות — כדי שמשהו טוב יותר יוכל לקרות?", bold: true },
+  { text: "יש לכם 10 דקות", bold: true },
   { text: "תוצר אחד ברור:" },
   { text: "כיוון לשינוי פדגוגי עמוק ומובנה", bold: true },
-  { text: "שמתייחס לדפוס שזיהיתן — ולא רק לסימפטום." },
+  { text: "שמתייחס לדפוס שזיהיתם — ולא רק לסימפטום." },
 ];
 
 

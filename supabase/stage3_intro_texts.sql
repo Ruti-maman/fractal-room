@@ -11,7 +11,7 @@ set content = content || jsonb_build_object(
       jsonb_build_object('text', 'מצוין.'),
       jsonb_build_object('text', 'כי לפני שמשנים צורה,'),
       jsonb_build_object('text', 'צריך להבין איפה היא לא עובדת.', 'bold', true),
-      jsonb_build_object('text', 'כתבו כל מה שעולה לכן עכשיו בראש,'),
+      jsonb_build_object('text', 'כתבו כל מה שעולה לכם עכשיו בראש,'),
       jsonb_build_object('text', 'אחת שתיים שלוש ו -', 'bold', true),
       jsonb_build_object('text', 'רעיון / שאלה / תחושה / כיוון.'),
       jsonb_build_object('text', 'בשלב הזה לא מסדרים את המחשבות,'),
@@ -19,7 +19,7 @@ set content = content || jsonb_build_object(
     ),
     'start_label', 'התחלנו',
     'step1', 'השלימו את כיווני המחשבה סביב השמש,',
-    'step2', 'לאחר מכן לחצו על ארבעה כיוונים נבחרים שיוכלו לסייע לכן בהמשך המחקר',
+    'step2', 'לאחר מכן לחצו על ארבעה כיוונים נבחרים שיוכלו לסייע לכם בהמשך המחקר',
     'strip_hint', 'לחצו על כיוון מחשבה כדי שתיבחר',
     'swipe_hint', 'גררו את המסך ימינה או שמאלה כדי להמשיך'
   )

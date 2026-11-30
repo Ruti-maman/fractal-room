@@ -47,11 +47,11 @@ const PALETTE = ["#f5300f", "#f26a50", "#f3846e", "#c8955f", "#283d5b"];
  * שנייה.
  */
 const SIMULATION_STEPS: { text: string; color: string; icon: IconName }[] = [
-  { text: "בחרו משתתפת אחת שתעמוד מול המצלמה", color: PALETTE[0], icon: "users" },
+  { text: "בחרו משתתף אחד שיעמוד מול המצלמה", color: PALETTE[0], icon: "users" },
   { text: "עמדו כמטר מהמסך, כך שהפנים והידיים ייכנסו למסגרת", color: PALETTE[1], icon: "camera" },
   { text: "ודאו שהאור מגיע מלפנים - חלון מאחורי הגב יחשיך את הפנים", color: PALETTE[2], icon: "sun" },
   { text: "דברו לאט, בקול ברור, ישירות אל המצלמה", color: PALETTE[3], icon: "volume" },
-  { text: "יש לכן 10 שניות בלבד - תכננו מראש משפט אחד ממוקד", color: PALETTE[4], icon: "clock" },
+  { text: "יש לכם 10 שניות בלבד - תכננו מראש משפט אחד ממוקד", color: PALETTE[4], icon: "clock" },
 ];
 
 /** כמה זמן עובר בין הופעת הוראה להוראה הבאה. */
@@ -276,9 +276,9 @@ export interface Stage7Content {
 }
 
 const DEFAULT_SHAPE_LINES = [
-  "עכשיו משנות צורה.",
-  "אחת מתוככן, רהוטה, ברורה ובעלת כושר הסבר ותיאור, מוזמנת להציג מול המצלמה את הפריים הבא של הדילמה הקודמת - במבט חדש, לאחר השינוי המקצועי שחוללתן.",
-  "הפרקטל שלכן מתחיל לקבל צורה חדשה",
+  "עכשיו משנים צורה.",
+  "אחד מכם, רהוט, ברור ובעל כושר הסבר ותיאור, מוזמן להציג מול המצלמה את הפריים הבא של הדילמה הקודמת - במבט חדש, לאחר השינוי המקצועי שחוללתם.",
+  "הפרקטל שלכם מתחיל לקבל צורה חדשה",
 ];
 
 /**
@@ -1130,7 +1130,7 @@ function SolutionAndRecord({
         </div>
         <h1 className="glass-title text-3xl">היכונו להקלטה מול המצלמה</h1>
         <p className="text-ink-2 text-base leading-snug font-bold sm:text-lg">
-          הכיני את עצמך להקלטה מול המצלמה
+          הכן את עצמך להקלטה מול המצלמה
           <span className="text-ink-3 font-semibold"> · המסך ייפתח בהקלטה בעוד 3 שניות</span>
         </p>
       </div>
@@ -1249,8 +1249,8 @@ function SolutionAndRecord({
               <p className="text-ink-2 flex items-center gap-3 px-2 text-lg font-bold">
                 <AttemptDots used={attempts} />
                 {attemptsLeft === 1
-                  ? "נשאר לכן עוד ניסיון אחד – לחצנה על הכפתור האדום להקלטה האחרונה"
-                  : `רוצות לשפר? יש לכן עד ${MAX_ATTEMPTS} ניסיונות – לחצנה על הכפתור האדום להקלטה חוזרת`}
+                  ? "נשאר לכם עוד ניסיון אחד – לחצו על הכפתור האדום להקלטה האחרונה"
+                  : `רוצים לשפר? יש לכם עד ${MAX_ATTEMPTS} ניסיונות – לחצו על הכפתור האדום להקלטה חוזרת`}
               </p>
             )}
             <GlassButton variant="primary" size="lg" iconAfter="arrowNext" onClick={handleUpload}>
@@ -1779,7 +1779,7 @@ function SharedViewing({
         </div>
         <h1 className="glass-title text-3xl sm:text-4xl">צפייה משותפת בכל ההסרטות</h1>
         <p className="text-ink-2 text-lg">
-          צפו בהקלטות של שאר הצוותים וסמנו בכוכב את מה שאהבתן.
+          צפו בהקלטות של שאר הצוותים וסמנו בכוכב את מה שאהבתם.
         </p>
         {/* מונה הסימונים הוא מד ולא רק טקסט: כמה כבר סומן נקרא גם בפס
             שמתמלא, בלי לקרוא את המספר. */}
@@ -1788,11 +1788,11 @@ function SharedViewing({
           <span className="text-ink text-sm font-bold">
             {votesLeft > 0
               ? votesLeft === 1
-                ? `נותר לכן סימון אחד מתוך ${maxVotes}`
-                : `נותרו לכן ${votesLeft} סימונים מתוך ${maxVotes}`
+                ? `נותר לכם סימון אחד מתוך ${maxVotes}`
+                : `נותרו לכם ${votesLeft} סימונים מתוך ${maxVotes}`
               : maxVotes === 1
-                ? "ניצלתן את הסימון שלכן"
-                : `ניצלתן את כל ${maxVotes} הסימונים`}
+                ? "ניצלתם את הסימון שלכם"
+                : `ניצלתם את כל ${maxVotes} הסימונים`}
           </span>
           {/* הפס מתמלא ככל שמסמנות (כמו כל פס התקדמות במערכת), ולא
               מתרוקן - פס ריק ליד "ניצלתן הכול" נקרא הפוך. */}
@@ -1880,7 +1880,7 @@ function SharedViewing({
 
                 {clip && votes.length > 0 && (
                   <p className="text-xs font-bold text-ink-3">
-                    {votes.length === 1 ? "בת אחת מכן סימנה" : `${votes.length} מכן סימנו`}
+                    {votes.length === 1 ? "אחד מכם סימן" : `${votes.length} מכם סימנו`}
                   </p>
                 )}
               </div>

@@ -39,14 +39,14 @@ set content = jsonb_build_object(
     jsonb_build_object(
       'label', 'שינוי פדגוגי עמוק ומובנה',
       'correct', true,
-      'explanation', 'אנחנו משנות את הצורניות.',
+      'explanation', 'אנחנו משנים את הצורניות.',
       'explanation_lines', jsonb_build_array(
         jsonb_build_object('text', 'לא עוד פלסטר.'),
         jsonb_build_object('text', 'לא עוד אלתור.'),
         jsonb_build_object('text', 'ולא עוד ניסיון לגרום לתלמידה להתאים את עצמה לדפוס שלא עובד.'),
-        jsonb_build_object('text', 'אנחנו משנות את הצורניות.', 'bold', true),
-        jsonb_build_object('text', 'כמורות לעתיד, האחריות שלנו היא לא למצוא מי אחר יכול לפתור את הבעיה,'),
-        jsonb_build_object('text', 'אלא לשאול: מה אנחנו יכולות לשנות?', 'bold', true),
+        jsonb_build_object('text', 'אנחנו משנים את הצורניות.', 'bold', true),
+        jsonb_build_object('text', 'כמורים לעתיד, האחריות שלנו היא לא למצוא מי אחר יכול לפתור את הבעיה,'),
+        jsonb_build_object('text', 'אלא לשאול: מה אנחנו יכולים לשנות?', 'bold', true),
         jsonb_build_object('text', 'לא לשנות את התלמידה כדי שתתאים למערכת.', 'bold', true),
         jsonb_build_object('text', 'לשנות משהו במערכת כדי לאפשר לתלמידה להצליח.', 'bold', true),
         jsonb_build_object('text', 'כי שינוי אמיתי לא מעביר את הכדור,', 'bold', true),

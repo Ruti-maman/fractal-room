@@ -7,7 +7,7 @@ select id, 1, 'parallel', false, 5, '{
   "screens": {
     "1": { "type": "logo", "image_url": "" },
     "2": { "type": "video", "video_url": "" },
-    "3": { "type": "text", "title": "ברוכות הבאות לחדר פרקטל", "body": "כל קבוצה תעבור מסע של גילוי, ניתוח ופתרון יצירתי לדילמה פדגוגית." }
+    "3": { "type": "text", "title": "ברוכים הבאים לחדר פרקטל", "body": "כל קבוצה תעבור מסע של גילוי, ניתוח ופתרון יצירתי לדילמה פדגוגית." }
   },
   "transition_text": "מתחילים את המסע..."
 }'::jsonb from programs where name = 'תוכנית לדוגמה'

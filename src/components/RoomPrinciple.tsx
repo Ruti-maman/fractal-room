@@ -3,7 +3,7 @@ import { supabase } from "../lib/supabase";
 import { cleanAiHebrew } from "../lib/hebrewText";
 
 /**
- * המסך הגדול, שלב 10 (2026-11-20): "העיקרון שעולה מהסדנה שלכן".
+ * המסך הגדול, שלב 10 (2026-11-20): "העיקרון שעולה מהסדנה שלכם".
  *
  * אותו משפט סיום שה-AI ניסח ושלושת המסכים מציגים (responses, type
  * "closing_principle"), בגדול, עם המירכאות האדומות של מסך הסיום. המסך הגדול
@@ -58,7 +58,7 @@ function RoomPrinciple({ workshopId, demo }: { workshopId: string; demo?: string
       <div className="rl-grid" aria-hidden="true" />
       <header className="rl-title">
         <span className="rl-title__sq" aria-hidden="true" />
-        העיקרון שעולה מהסדנה שלכן
+        העיקרון שעולה מהסדנה שלכם
       </header>
 
       {words.length > 0 ? (
@@ -73,7 +73,7 @@ function RoomPrinciple({ workshopId, demo }: { workshopId: string; demo?: string
           </p>
         </blockquote>
       ) : (
-        <p className="rp-wait">העיקרון שלכן מתנסח עכשיו...</p>
+        <p className="rp-wait">העיקרון שלכם מתנסח עכשיו...</p>
       )}
     </main>
   );

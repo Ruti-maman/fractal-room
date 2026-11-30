@@ -6,7 +6,7 @@ import { GlassButton } from "./ui/Glass";
 import { useToast } from "./ui/Toast";
 
 /**
- * סרטון ההסבר על הפרקטל (2026-11-30) - מתנגן במסך מלא לפני "ברוכות הבאות"
+ * סרטון ההסבר על הפרקטל (2026-11-30) - מתנגן במסך מלא לפני "ברוכים הבאים"
  * בכל המסכים (IntroVideo). נשמר בתוכן שלב 1 של התוכנית (intro_video_url),
  * כך שהלקוחה מחליפה אותו כאן בלי מתכנתת.
  */
@@ -112,13 +112,13 @@ function IntroVideoSettings() {
     >
       <h2 className="text-ink mb-1 text-center text-2xl font-extrabold">סרטון ההסבר על הפרקטל</h2>
       <p className="text-ink-2 mb-4 text-center leading-relaxed">
-        מתנגן במסך מלא בכל המסכים, לפני &quot;ברוכות הבאות&quot;. בסיומו נפתח מסך הפתיחה.
+        מתנגן במסך מלא בכל המסכים, לפני &quot;ברוכים הבאים&quot;. בסיומו נפתח מסך הפתיחה.
       </p>
 
       {url ? (
         <video src={dilemmaVideoSrc(url) ?? url} controls preload="metadata" playsInline className="mb-4 w-full" />
       ) : (
-        <p className="text-ink-3 mb-4 text-center font-bold">אין סרטון פתיחה - הסדנה מתחילה ישר ב&quot;ברוכות הבאות&quot;.</p>
+        <p className="text-ink-3 mb-4 text-center font-bold">אין סרטון פתיחה - הסדנה מתחילה ישר ב&quot;ברוכים הבאים&quot;.</p>
       )}
 
       {url && (
@@ -136,7 +136,7 @@ function IntroVideoSettings() {
             הפעלת הסרטון בכל המסכים עכשיו
           </GlassButton>
           <p className="text-ink-3 text-center text-sm">
-            מתנגן במקביל בכל המסכים שעוד בפתיחה (לפני &quot;התחילו&quot;), ובסיומו כולם עוברים יחד ל&quot;ברוכות הבאות&quot;.
+            מתנגן במקביל בכל המסכים שעוד בפתיחה (לפני &quot;התחילו&quot;), ובסיומו כולם עוברים יחד ל&quot;ברוכים הבאים&quot;.
           </p>
         </div>
       )}

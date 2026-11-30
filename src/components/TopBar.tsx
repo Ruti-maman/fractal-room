@@ -130,7 +130,7 @@ function GroupBadge({ myGroup, screenNumber }: { myGroup: Group; screenNumber: n
         // מיד. סגירה - נגיעה מחוץ לתג או יציאת העכבר.
         onClick={() => setOpen(true)}
         aria-expanded={open}
-        aria-label={`${myGroup.name ?? `מסך ${screenNumber}`} - הצגת המשתתפות`}
+        aria-label={`${myGroup.name ?? `מסך ${screenNumber}`} - הצגת המשתתפים`}
         className="glass glass-raised glass-pill btn-rect gap-3 py-2.5 ps-3.5 pe-5 text-start"
       >
         <span
@@ -144,7 +144,7 @@ function GroupBadge({ myGroup, screenNumber }: { myGroup: Group; screenNumber: n
             מסך {screenNumber}
           </span>
           <span className="text-ink max-w-[13rem] truncate text-base font-extrabold">
-            {myGroup.name ?? "טרם הזדהיתן"}
+            {myGroup.name ?? "טרם הזדהיתם"}
           </span>
         </span>
         <Icon
@@ -164,13 +164,13 @@ function GroupBadge({ myGroup, screenNumber }: { myGroup: Group; screenNumber: n
           >
             <p className="text-ink-3 mb-2 flex items-center gap-1.5 px-1 text-[11px] font-bold">
               <Icon name="users" size={13} />
-              המשתתפות בקבוצה
+              המשתתפים בקבוצה
               {names && <span className="tabular-nums">({names.length})</span>}
             </p>
             {names === null ? (
               <p className="text-ink-3 px-1 py-2 text-sm">טוען...</p>
             ) : names.length === 0 ? (
-              <p className="text-ink-3 px-1 py-2 text-sm">עדיין לא נרשמו משתתפות</p>
+              <p className="text-ink-3 px-1 py-2 text-sm">עדיין לא נרשמו משתתפים</p>
             ) : (
               <ul className="glass-scroll flex max-h-[60vh] flex-col gap-1.5 overflow-y-auto">
                 {names.map((n, i) => (
