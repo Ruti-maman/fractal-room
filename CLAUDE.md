@@ -513,6 +513,21 @@ media            id, workshop_id, group_id, stage_number, url, created_at
   ב-ScreenPage). הכתובת ב-`program_stages.content.intro_video_url` של שלב 1; מחליפים ב-/admin.
   הקובץ: `media/intro/fractal-intro.mp4` (כווץ מ-180MB ל-28MB - מגבלת העלאה 50MB). בלי קול
   חסום: מתנגן מושתק עם "געו במסך", והנגיעה מתחילה מההתחלה עם קול. תצוגה: `/screen/1?intro=1`.
+  **עודכן:** מתנגן **במקביל בכל המסכים** - `workshops.intro_started_at` (הורץ) הוא זמן התחלה
+  משותף; המסך הראשון רושם אותו, השאר מצטרפים לאותה שנייה, וכולם עוברים יחד ל"ברוכים הבאים".
+  ב-/admin "הפעלת הסרטון בכל המסכים עכשיו". משך הסרטון ב-`intro_duration_seconds` (תוכן שלב 1).
+- **כל הסדנה בלשון זכר** (בקשת הלקוחה): קוד, לופים, ותוכן השלבים במסד
+  (`supabase/masculine_wording_2026-11-30.sql`). דמויות בדילמות נשארו כמו שהן.
+- **שלב 7: הקלטה עד 10 דקות, בלי תמלול** (`RECORD_SECONDS`, `TRANSCRIPTS_ENABLED=false`),
+  קצב מוגבל (~22MB ל-10 דקות, מתחת ל-50MB). משך שלב 7 במסד: 25 דקות.
+- **סטודיו דילמות** ("יצירת דילמה חדשה ב-AI" בספריית הדילמות, `DilemmaStudio.tsx`,
+  `src/lib/dilemmaStudio.ts`, Edge Function `dilemma-studio`): תיאור -> תסריט פאנלים (Gemini
+  טקסט, חינם) -> ציור לכל פאנל (Gemini תמונות, **דורש חיוב על המפתח** - בתוכנית החינמית
+  מכסה 0, נבדק) או העלאת ציור משלך -> הסרטון נבנה בדפדפן (canvas+MediaRecorder, webm)
+  עם הבלונים בעברית מעל הציור -> נשמר כדילמה. תמונות הסגנון: `media/styles/style-*.jpg`.
+  נבדק מקצה לקצה (עם ציורים שהועלו).
+- **Netlify:** המכסה החינמית נגמרה ב-2026-11-30 אחרי ~15 פרסומים ביום - לאסוף תיקונים
+  ולפרסם יחד. עדכונים לענן: Deploys -> Trigger deploy (או שדרוג).
 
 ---
 
@@ -636,11 +651,12 @@ media            id, workshop_id, group_id, stage_number, url, created_at
 
 
 
+
 <!-- cloude-code-toolbox:mcp-skills-awareness-begin -->
 
 ### MCP & Skills awareness (Claude Code ToolBox)
 
-_Last synced: 2026-11-29T22:29:22.937Z._
+_Last synced: 2026-11-30T12:25:51.961Z._
 
 - **Full report:** `.claude/cloude-code-toolbox-mcp-skills-awareness.md` in this workspace (auto-overwritten on each scan). Use it as ground truth for configured servers and skill folders.
 - **MCP:** For **live tools** in Claude Code, enable the matching server via `/mcp`. Servers are configured in `~/.claude.json` (user) and `.mcp.json` (project).

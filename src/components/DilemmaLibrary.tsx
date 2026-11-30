@@ -15,6 +15,7 @@ import {
   type DilemmaTexts,
 } from "../lib/libraryActions";
 import type { Dilemma } from "../types/dilemma";
+import DilemmaStudio from "./DilemmaStudio";
 
 /**
  * ספריית הדילמות (2026-11-19, דרישת הלקוחה):
@@ -38,6 +39,7 @@ function DilemmaLibrary() {
   // הוספה ומחיקה (2026-11-25, דרישת הלקוחה)
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [studio, setStudio] = useState(false);
   const [toDelete, setToDelete] = useState<{ id: string; title: string } | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -202,7 +204,26 @@ function DilemmaLibrary() {
             </button>
           )}
         </li>
+        <li className="dl-card dl-card--add">
+          <button type="button" className="dl-add" onClick={() => setStudio(true)} disabled={!info.programId || studio}>
+            <span className="dl-add__plus" aria-hidden="true">✦</span>
+            יצירת דילמה חדשה ב-AI
+            <span className="dl-add__sub">מתארים את הסיטואציה, ומקבלים סרטון באותו סגנון</span>
+          </button>
+        </li>
       </ol>
+
+      {studio && info.programId && (
+        <DilemmaStudio
+          programId={info.programId}
+          onClose={() => setStudio(false)}
+          onSaved={async () => {
+            setStudio(false);
+            await reload();
+            toast("הדילמה החדשה נוספה לספרייה.", { tone: "ok" });
+          }}
+        />
+      )}
 
       <GlassModal
         open={toDelete !== null}
