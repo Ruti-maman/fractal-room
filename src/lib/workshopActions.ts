@@ -136,6 +136,28 @@ export async function startNewWorkshop(dilemmaId?: string | null): Promise<{ err
   return { error: null };
 }
 
+/**
+ * סרטון ההסבר על הפרקטל במקביל בכל המסכים: המסך הראשון שמגיע לפתיחה רושם
+ * את זמן ההתחלה - רק אם עוד ריק, כדי שכל המסכים יצטרפו לאותו זמן (ראו ScreenPage).
+ */
+export async function startIntroIfEmpty(workshopId: string, startedAt: string) {
+  await supabase
+    .from("workshops")
+    .update({ intro_started_at: startedAt })
+    .eq("id", workshopId)
+    .is("intro_started_at", null)
+    .then();
+}
+
+/** "הפעלת סרטון הפתיחה בכל המסכים" ב-/admin - מתחיל אותו מחדש לכולם, עכשיו. */
+export async function restartIntroForAll(): Promise<string | null> {
+  const { error } = await supabase
+    .from("workshops")
+    .update({ intro_started_at: new Date().toISOString() })
+    .eq("status", "active");
+  return error ? error.message : null;
+}
+
 /** ההפעלה הפעילה (או האחרונה) והתוכנית שלה - למסך ספריית הדילמות ב-/admin. */
 export async function getAdminWorkshop(): Promise<{
   workshopId: string | null;

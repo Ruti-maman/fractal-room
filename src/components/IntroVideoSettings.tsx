@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
-import { getAdminWorkshop } from "../lib/workshopActions";
+import { getAdminWorkshop, restartIntroForAll } from "../lib/workshopActions";
 import { dilemmaVideoSrc } from "../lib/dilemmaVideo";
 import { GlassButton } from "./ui/Glass";
 import { useToast } from "./ui/Toast";
@@ -36,7 +36,23 @@ function IntroVideoSettings() {
     load();
   }, [load]);
 
-  async function saveUrl(next: string | null) {
+  /** אורך קובץ וידאו בשניות - נקרא מהקובץ עצמו בדפדפן, לפני ההעלאה */
+  function readDuration(f: File): Promise<number | null> {
+    return new Promise((resolve) => {
+      const v = document.createElement("video");
+      const objectUrl = URL.createObjectURL(f);
+      const done = (d: number | null) => {
+        URL.revokeObjectURL(objectUrl);
+        resolve(d);
+      };
+      v.preload = "metadata";
+      v.onloadedmetadata = () => done(Number.isFinite(v.duration) ? v.duration : null);
+      v.onerror = () => done(null);
+      v.src = objectUrl;
+    });
+  }
+
+  async function saveUrl(next: string | null, durationSec?: number | null) {
     if (!programId) return false;
     const { data } = await supabase
       .from("program_stages")
@@ -47,8 +63,10 @@ function IntroVideoSettings() {
     const content = { ...((data?.content as Record<string, unknown> | null) ?? {}) };
     if (next) content.intro_video_url = next;
     else delete content.intro_video_url;
-    // התמונה מהסרטון הקודם כבר לא מתאימה לסרטון חדש
+    // התמונה והמשך של הסרטון הקודם כבר לא מתאימים לסרטון חדש
     delete content.intro_poster_url;
+    delete content.intro_duration_seconds;
+    if (next && durationSec) content.intro_duration_seconds = Math.round(durationSec * 10) / 10;
     const { error } = await supabase
       .from("program_stages")
       .update({ content })
@@ -69,6 +87,7 @@ function IntroVideoSettings() {
       return;
     }
     setBusy(true);
+    const durationSec = await readDuration(file);
     const ext = (file.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "");
     const path = `intro/${crypto.randomUUID()}.${ext}`;
     const { error } = await supabase.storage.from("media").upload(path, file, { contentType: file.type || "video/mp4" });
@@ -78,7 +97,7 @@ function IntroVideoSettings() {
       return;
     }
     const { data } = supabase.storage.from("media").getPublicUrl(path);
-    const ok = await saveUrl(data.publicUrl);
+    const ok = await saveUrl(data.publicUrl, durationSec);
     setBusy(false);
     if (ok) {
       setFile(null);
@@ -100,6 +119,26 @@ function IntroVideoSettings() {
         <video src={dilemmaVideoSrc(url) ?? url} controls preload="metadata" playsInline className="mb-4 w-full" />
       ) : (
         <p className="text-ink-3 mb-4 text-center font-bold">אין סרטון פתיחה - הסדנה מתחילה ישר ב&quot;ברוכות הבאות&quot;.</p>
+      )}
+
+      {url && (
+        <div className="mb-5 flex flex-col items-center gap-2">
+          <GlassButton
+            variant="primary"
+            size="lg"
+            disabled={busy}
+            onClick={async () => {
+              const err = await restartIntroForAll();
+              if (err) toast(`לא הופעל: ${err}`, { tone: "danger" });
+              else toast("הסרטון מתחיל עכשיו בכל המסכים שבפתיחה.", { tone: "ok" });
+            }}
+          >
+            הפעלת הסרטון בכל המסכים עכשיו
+          </GlassButton>
+          <p className="text-ink-3 text-center text-sm">
+            מתנגן במקביל בכל המסכים שעוד בפתיחה (לפני &quot;התחילו&quot;), ובסיומו כולם עוברים יחד ל&quot;ברוכות הבאות&quot;.
+          </p>
+        </div>
       )}
 
       <div className="flex flex-col items-center gap-3">

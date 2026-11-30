@@ -9,7 +9,7 @@ import StageRouter from "../components/StageRouter";
 import RoomScreen from "../components/RoomScreen";
 import IntroVideo from "../components/IntroVideo";
 import { EmptyState, ErrorState, LoadingState, GlassButton } from "../components/ui";
-import { startNewWorkshop } from "../lib/workshopActions";
+import { startIntroIfEmpty, startNewWorkshop } from "../lib/workshopActions";
 
 const VALID_SCREENS = [1, 2, 3, 4];
 /** המסך הרביעי - פלזמה משותפת לכל החדר, לא קבוצה (RoomScreen). */
@@ -59,39 +59,43 @@ function ScreenPage() {
   const [starting, setStarting] = useState(false);
 
   /*
-    סרטון ההסבר על הפרקטל - "ההתחלה ממש", במסך מלא לפני "ברוכות הבאות" בכל
-    המסכים (2026-11-30, דרישת הלקוחה). מוצג פעם אחת לכל סדנה בכל מסך, כל עוד
-    המסך בפתיחה (שלב 1). רענון אחרי שנגמר - לא מתחיל אותו שוב.
+    סרטון ההסבר על הפרקטל - "ההתחלה ממש", במסך מלא לפני "ברוכות הבאות",
+    **בכל המסכים במקביל** (2026-11-30, דרישת הלקוחה: "בסיומו לפתוח את הממשק
+    בכל המחשבים"). זמן ההתחלה משותף (workshops.intro_started_at): המסך הראשון
+    שמגיע לפתיחה רושם אותו, וכל שאר המסכים מצטרפים לאותה שנייה בסרטון. כשהזמן
+    מגיע לסוף הסרטון - כולם עוברים יחד ל"ברוכות הבאות". מסך שנפתח אחרי
+    שהסרטון נגמר - ישר ל"ברוכות הבאות". /admin יכול להפעיל אותו מחדש לכולם.
   */
   const introContent = stages.find((s) => s.stage_number === 1)?.content as
-    | { intro_video_url?: string; intro_poster_url?: string }
+    | { intro_video_url?: string; intro_poster_url?: string; intro_duration_seconds?: number }
     | undefined;
   const introUrl = introContent?.intro_video_url;
   const introPoster = introContent?.intro_poster_url;
-  // לפי סדנה **ולפי מסך**: בלי מספר המסך, מעבר באותו דפדפן מ-/screen/1 ל-/screen/2
-  // "זכר" שהסרטון כבר הוצג - ומסכים 2-4 דילגו עליו (נתפס בבדיקת המפתחת).
-  const introKey = workshop ? `fractal-intro-${workshop.id}-${screenNumber}` : "";
-  const [introSeen, setIntroSeen] = useState<string | null>(null);
-  const introAlreadySeen = (() => {
-    if (!introKey) return true;
-    if (introSeen === introKey) return true;
-    try {
-      return sessionStorage.getItem(introKey) === "1";
-    } catch {
-      return false;
-    }
-  })();
-  const markIntroSeen = () => {
-    try {
-      sessionStorage.setItem(introKey, "1");
-    } catch {
-      // בלי אחסון - רק עד רענון
-    }
-    setIntroSeen(introKey);
-  };
+  const introDuration = introContent?.intro_duration_seconds;
   const roomAtOpening =
     screenNumber === ROOM_SCREEN && allGroups.length > 0 && allGroups.every((g) => g.current_stage <= 1);
   const groupAtOpening = screenNumber !== ROOM_SCREEN && myGroup?.current_stage === 1;
+  const atOpening = roomAtOpening || groupAtOpening;
+  const introStartedAt = workshop?.intro_started_at ?? null;
+  // המסך הראשון בפתיחה רושם את זמן ההתחלה (רק אם עוד ריק - כתיבה אחת לכולם)
+  const [localIntroStart, setLocalIntroStart] = useState<string | null>(null);
+  // ?intro=1 (תצוגה מקדימה) - מתחיל מרגע פתיחת הדף, לא נוגע במסד
+  const [previewStart] = useState(() => new Date().toISOString());
+  useEffect(() => {
+    if (!workshop || !introUrl || !atOpening || introStartedAt || localIntroStart) return;
+    const now = new Date().toISOString();
+    setLocalIntroStart(now);
+    startIntroIfEmpty(workshop.id, now);
+  }, [workshop, introUrl, atOpening, introStartedAt, localIntroStart]);
+  const effectiveIntroStart = introStartedAt ?? localIntroStart;
+  // סיום/דילוג מקומי - לפי זמן ההתחלה, כך שהפעלה מחדש מ-/admin מציגה שוב
+  const [introDoneFor, setIntroDoneFor] = useState<string | null>(null);
+  const introEnded =
+    !!effectiveIntroStart &&
+    !!introDuration &&
+    Date.now() - new Date(effectiveIntroStart).getTime() >= introDuration * 1000;
+  const showIntro =
+    !!introUrl && atOpening && !!effectiveIntroStart && introDoneFor !== effectiveIntroStart && !introEnded;
   const lastStage = stageNumbers[stageNumbers.length - 1];
   const lastActivity = Math.max(
     workshop ? new Date(workshop.created_at).getTime() : 0,
@@ -148,10 +152,29 @@ function ScreenPage() {
   // סרטון ההסבר על הפרקטל - לפני הכול (גם לפני "ברוכות הבאות")
   const previewingLoop = screenNumber === ROOM_SCREEN && new URLSearchParams(location.search).has("loop");
   // ?intro=1 - תצוגה מקדימה של סרטון הפתיחה בכל מסך, בלי לפתוח סדנה חדשה
-  const previewIntro = new URLSearchParams(location.search).get("intro") === "1" && introSeen !== "preview";
-  if (introUrl && previewIntro) return <IntroVideo src={introUrl} poster={introPoster} onDone={() => setIntroSeen("preview")} />;
-  if (introUrl && !introAlreadySeen && !askFresh && !previewingLoop && (roomAtOpening || groupAtOpening)) {
-    return <IntroVideo src={introUrl} poster={introPoster} onDone={markIntroSeen} />;
+  const previewIntro = new URLSearchParams(location.search).get("intro") === "1" && introDoneFor !== "preview";
+  if (introUrl && previewIntro) {
+    return (
+      <IntroVideo
+        src={introUrl}
+        poster={introPoster}
+        startedAt={previewStart}
+        durationSec={introDuration}
+        onDone={() => setIntroDoneFor("preview")}
+      />
+    );
+  }
+  if (showIntro && effectiveIntroStart && !askFresh && !previewingLoop) {
+    return (
+      <IntroVideo
+        key={effectiveIntroStart}
+        src={introUrl!}
+        poster={introPoster}
+        startedAt={effectiveIntroStart}
+        durationSec={introDuration}
+        onDone={() => setIntroDoneFor(effectiveIntroStart)}
+      />
+    );
   }
 
   // המסך הרביעי: לא קבוצה - מציג את כל החדר (בלי myGroup, בלי "הבא")
