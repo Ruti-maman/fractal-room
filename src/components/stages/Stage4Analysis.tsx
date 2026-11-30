@@ -647,7 +647,8 @@ function FunctioningPictureStep({
             onClick={handleAdvance}
             loading={advancing}
           >
-            המשך
+            {/* "המשיכו" ולא "המשך" - תיקון ניסוח של הלקוחה (2026-11-30) */}
+            המשיכו
           </GlassButton>
         ) : null
       }

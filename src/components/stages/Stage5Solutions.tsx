@@ -207,7 +207,8 @@ function Stage5Solutions({ content, onAdvance }: Props) {
            * מסך נעול עד שהשעון ייגמר. הטיימר עדיין מעביר לבד אם לא
            * לוחצים - הכפתור רק מאפשר להקדים.
            */
-          confirmLabel={chosen?.correct ? "המשך" : "ננסה שוב"}
+          // "המשיכו" ולא "המשך" - תיקון ניסוח של הלקוחה (2026-11-30)
+          confirmLabel={chosen?.correct ? "המשיכו" : "ננסה שוב"}
           onConfirm={chosen?.correct ? onAdvance : () => setChosen(null)}
           // בלי "סגירה" ובלי ×: שניהם עשו בדיוק מה ש"ננסה שוב" עושה, ושני
           // כפתורים עם אותה פעולה רק מבלבלים (דרישת הלקוחה)
