@@ -6651,6 +6651,8 @@ html[data-skin="editorial"] .slot-input:focus::placeholder {
   justify-content: space-between;
   gap: 0.8rem 2rem;
   padding: 1.1rem 2.2rem;
+  /* בצד שמאל יושב כפתור "חזרה לשלב הקודם" (מעל כל שכבה) - מפנים לו מקום */
+  padding-inline-end: 14rem;
   background: #2a4286;
   color: #fff;
   font-family: Heebo, system-ui, sans-serif;
