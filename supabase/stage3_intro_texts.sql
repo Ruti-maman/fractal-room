@@ -6,7 +6,8 @@ set content = content || jsonb_build_object(
   'intro', jsonb_build_object(
     'lines', jsonb_build_array(
       jsonb_build_object('text', 'מצאנו את הצורה.'),
-      jsonb_build_object('text', 'עכשיו — איפה היא נשברת? יש דילמה?'),
+      jsonb_build_object('text', 'עכשיו — איפה היא נשברת?'),
+      jsonb_build_object('text', 'יש דילמה?'),
       jsonb_build_object('text', 'מצוין.'),
       jsonb_build_object('text', 'כי לפני שמשנים צורה,'),
       jsonb_build_object('text', 'צריך להבין איפה היא לא עובדת.', 'bold', true),
